@@ -1,1 +1,76 @@
 # generator-mermaid
+
+Éditeur visuel qui génère du code [Mermaid](https://mermaid.js.org/intro/).
+On compose le schéma à la souris (nœuds déplaçables, liens tracés au glisser-déposer)
+ou dans des formulaires, et le serveur Rust — source de vérité — produit le code
+Mermaid correspondant, affiché à côté de son aperçu.
+
+## Fonctionnalités
+
+- **Plan interactif** pour les diagrammes orientés : organigramme, états,
+  classes, entité-association et carte mentale.
+- **Formulaires structurés** pour les autres types : séquence, Gantt, camembert,
+  parcours, frise, GitGraph, quadrant, graphique XY, Sankey, paquet réseau,
+  kanban, blocs, exigences et C4.
+- **Aperçu en direct** (mermaid.js, chargé depuis un CDN) et code copiable ou
+  téléchargeable.
+- **Validation serveur** de chaque identifiant et libellé : les messages
+  d'erreur sont en français et exploitables tels quels.
+
+## Démarrage
+
+Prérequis : Rust stable (MSRV 1.85) et, sous Windows, un linker C
+(MSVC Build Tools ou MinGW-w64).
+
+```bash
+cargo run
+```
+
+Le site est servi sur <http://localhost:3000>. Le port se change avec la
+variable d'environnement `PORT`, le dossier des fichiers statiques avec
+`STATIC_DIR`.
+
+## Vérifications
+
+```bash
+cargo fmt --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test
+```
+
+Le workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) exécute ces
+trois contrôles, la compilation en mode release et une vérification de syntaxe
+des scripts de `static/js` (`node --check`).
+
+## Architecture
+
+| Chemin | Rôle |
+| --- | --- |
+| `src/main.rs` | Démarrage du serveur, journalisation, arrêt propre. |
+| `src/routes.rs` | Page de l'éditeur, `POST /api/code`, fichiers statiques. |
+| `src/diagram/` | Modèle de données JSON des 19 types supportés. |
+| `src/validation.rs` | Contrôle des identifiants, libellés et limites de taille. |
+| `src/generator/` | Génération du code Mermaid, un module par famille. |
+| `templates/index.html` | Page unique, servie telle quelle (aucune donnée injectée). |
+| `static/js/graph.js` | Éditeur SVG : glisser-déposer, création de liens. |
+| `static/js/table.js` | Formulaires générés à partir de `types.js`. |
+| `static/js/app.js` | Envoi du modèle à l'API, affichage du code et de l'aperçu. |
+
+Le navigateur n'écrit jamais de Mermaid lui-même : il décrit le diagramme en
+JSON, le serveur valide puis génère. Les positions des nœuds restent côté
+navigateur, Mermaid décidant seul de la mise en page finale.
+
+## Choix techniques
+
+La stack est consignée dans
+[`docs/adr/0001-stack-technique.md`](docs/adr/0001-stack-technique.md) :
+axum + tokio pour le serveur, aucune base de données, aucun outil de build
+front, mermaid.js en CDN pour le seul aperçu.
+
+## Limites connues
+
+- L'aperçu dépend du CDN de mermaid.js ; sans réseau, le code reste généré
+  mais l'aperçu est indisponible.
+- Les types expérimentaux `radar`, `treemap`, `architecture`, `zenuml` et
+  `mindmap` en dehors de l'arbre simple ne sont pas proposés.
+- Aucune sauvegarde : recharger la page repart du diagramme d'exemple.
