@@ -23,11 +23,13 @@ Prérequis : Rust stable (MSRV 1.85) et, sous Windows, un linker C
 (MSVC Build Tools ou MinGW-w64).
 
 ```bash
-cargo run
+./run.sh
 ```
 
-Le site est servi sur <http://localhost:3000>. Le port se change avec la
-variable d'environnement `PORT`, le dossier des fichiers statiques avec
+Le script lance `cargo run` depuis la racine du dépôt et accepte les arguments
+de cargo (`./run.sh --release` pour un binaire optimisé) ; `cargo run` reste
+équivalent. Le site est servi sur <http://localhost:3000>. Le port se change
+avec la variable d'environnement `PORT`, le dossier des fichiers statiques avec
 `STATIC_DIR`.
 
 ## Vérifications
@@ -45,15 +47,18 @@ publie ensuite une release (voir ci-dessous).
 
 ## Publication
 
-Quand toutes les vérifications passent sur `main`, le workflow publie une
-release GitHub taguée `v<version>`, la version étant lue dans `Cargo.toml`.
-L'unique asset est un binaire Linux compilé pour `x86_64-unknown-linux-gnu`,
-empaqueté en `generator-mermaid-<version>-x86_64-unknown-linux-gnu.tar.gz` et
-déposé à la fois sur la release et comme artefact du workflow.
+Le fichier [`VERSION`](VERSION) est la source de vérité des releases : c'est en
+le modifiant qu'une version est publiée. Quand toutes les vérifications passent
+sur `main` et que le tag `v<version>` n'existe pas encore, le workflow compile
+pour `x86_64-unknown-linux-gnu` puis publie une release GitHub dont l'unique
+asset est `generator-mermaid-<version>-x86_64-unknown-linux-gnu.tar.gz`, archive
+également déposée comme artefact du workflow.
 
-Repousser sur `main` sans changer la version ne crée pas de nouvelle release :
-l'archive de la release existante est simplement remplacée. Les pull requests
-ne publient jamais, elles se contentent de lancer les contrôles.
+Une poussée sur `main` qui ne monte pas `VERSION` ne publie rien : la version
+est déjà taguée, le job le constate et s'arrête au vert. La version de
+`Cargo.toml` doit rester égale à celle de `VERSION`, sinon le workflow échoue.
+Les pull requests ne publient jamais, elles se contentent de lancer les
+contrôles.
 
 ## Architecture
 
@@ -68,6 +73,8 @@ ne publient jamais, elles se contentent de lancer les contrôles.
 | `static/js/graph.js` | Éditeur SVG : glisser-déposer, création de liens. |
 | `static/js/table.js` | Formulaires générés à partir de `types.js`. |
 | `static/js/app.js` | Envoi du modèle à l'API, affichage du code et de l'aperçu. |
+| `run.sh` | Lancement local (`cargo run`) avec vérification de la toolchain. |
+| `VERSION` | Version publiée ; la modifier déclenche la release sur `main`. |
 
 Le navigateur n'écrit jamais de Mermaid lui-même : il décrit le diagramme en
 JSON, le serveur valide puis génère. Les positions des nœuds restent côté
