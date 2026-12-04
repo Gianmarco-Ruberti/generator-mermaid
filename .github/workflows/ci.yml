@@ -110,19 +110,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-build-
 
-      # Deux endroits portent la version : Cargo.toml pour le binaire, VERSION
-      # pour les releases. Une divergence ne se verrait qu'au moment de publier,
-      # donc on la bloque ici, dès la pull request.
-      - name: Vérifier la cohérence de la version
-        run: |
-          set -euo pipefail
-          version_fichier="$(tr -d '[:space:]' < VERSION)"
-          version_cargo="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
-          if [ "$version_fichier" != "$version_cargo" ]; then
-            echo "VERSION ($version_fichier) et Cargo.toml ($version_cargo) divergent : mettez-les à jour ensemble." >&2
-            exit 1
-          fi
-
       - name: Compiler en mode release
         run: cargo build --release --locked
 
@@ -157,18 +144,18 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-release-
 
-      # VERSION est la source de vérité : une version déjà taguée n'est jamais
-      # republiée, donc une poussée sur main sans montée de version ne publie
-      # rien et laisse le workflow vert.
+      # La version de Cargo.toml est la seule source de vérité : une version
+      # déjà taguée n'est jamais republiée, donc une poussée sur main sans
+      # montée de version ne publie rien et laisse le workflow vert.
       - name: Lire la version et décider de publier
         id: release_meta
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          version="$(tr -d '[:space:]' < VERSION)"
-          if [ -z "$version" ]; then
-            echo "Le fichier VERSION est vide." >&2
+          version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
+          if [ -z "$version" ] || [ "$version" = "null" ]; then
+            echo "Impossible de lire la version dans Cargo.toml." >&2
             exit 1
           fi
           tag="v${version}"
