@@ -110,6 +110,19 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-build-
 
+      # Deux endroits portent la version : Cargo.toml pour le binaire, VERSION
+      # pour les releases. Une divergence ne se verrait qu'au moment de publier,
+      # donc on la bloque ici, dès la pull request.
+      - name: Vérifier la cohérence de la version
+        run: |
+          set -euo pipefail
+          version_fichier="$(tr -d '[:space:]' < VERSION)"
+          version_cargo="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
+          if [ "$version_fichier" != "$version_cargo" ]; then
+            echo "VERSION ($version_fichier) et Cargo.toml ($version_cargo) divergent : mettez-les à jour ensemble." >&2
+            exit 1
+          fi
+
       - name: Compiler en mode release
         run: cargo build --release --locked
 
@@ -144,49 +157,63 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-release-
 
-      - name: Compiler pour x86_64
-        run: cargo build --release --locked --target x86_64-unknown-linux-gnu
-
-      # La version vient de Cargo.toml : une seule source de vérité, pas de
-      # numéro à recopier dans le workflow.
-      - name: Empaqueter le binaire
-        id: package
-        run: |
-          set -euo pipefail
-          version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
-          if [ -z "$version" ] || [ "$version" = "null" ]; then
-            echo "Version introuvable dans Cargo.toml" >&2
-            exit 1
-          fi
-          archive="generator-mermaid-${version}-x86_64-unknown-linux-gnu.tar.gz"
-          tar -czf "$archive" -C target/x86_64-unknown-linux-gnu/release generator-mermaid
-          echo "archive=$archive" >> "$GITHUB_OUTPUT"
-          echo "tag=v${version}" >> "$GITHUB_OUTPUT"
-
-      - name: Déposer le binaire comme artefact du workflow
-        uses: actions/upload-artifact@v4
-        with:
-          name: generator-mermaid-x86_64-unknown-linux-gnu
-          path: ${{ steps.package.outputs.archive }}
-          if-no-files-found: error
-
-      - name: Créer la release GitHub
+      # VERSION est la source de vérité : une version déjà taguée n'est jamais
+      # republiée, donc une poussée sur main sans montée de version ne publie
+      # rien et laisse le workflow vert.
+      - name: Lire la version et décider de publier
+        id: release_meta
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          tag="${{ steps.package.outputs.tag }}"
-          archive="${{ steps.package.outputs.archive }}"
-          if gh release view "$tag" > /dev/null 2>&1; then
-            # Release déjà publiée pour cette version : on remplace l'archive
-            # sans échouer, pour qu'une nouvelle poussée sur main reste verte.
-            gh release upload "$tag" "$archive" --clobber
-          else
-            gh release create "$tag" "$archive" \
-              --title "$tag" \
-              --target "$GITHUB_SHA" \
-              --generate-notes
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [ -z "$version" ]; then
+            echo "Le fichier VERSION est vide." >&2
+            exit 1
           fi
+          tag="v${version}"
+          {
+            echo "tag=$tag"
+            echo "archive=generator-mermaid-${version}-x86_64-unknown-linux-gnu.tar.gz"
+          } >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+            echo "La version $tag est déjà publiée : rien à faire."
+          else
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            echo "La version $tag n'existe pas encore : publication."
+          fi
+
+      - name: Compiler pour x86_64
+        if: steps.release_meta.outputs.should_publish == 'true'
+        run: cargo build --release --locked --target x86_64-unknown-linux-gnu
+
+      - name: Empaqueter le binaire
+        if: steps.release_meta.outputs.should_publish == 'true'
+        run: |
+          set -euo pipefail
+          tar -czf "${{ steps.release_meta.outputs.archive }}" \
+            -C target/x86_64-unknown-linux-gnu/release generator-mermaid
+
+      - name: Déposer le binaire comme artefact du workflow
+        if: steps.release_meta.outputs.should_publish == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: generator-mermaid-x86_64-unknown-linux-gnu
+          path: ${{ steps.release_meta.outputs.archive }}
+          if-no-files-found: error
+
+      - name: Créer la release GitHub
+        if: steps.release_meta.outputs.should_publish == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="${{ steps.release_meta.outputs.tag }}"
+          gh release create "$tag" "${{ steps.release_meta.outputs.archive }}" \
+            --title "$tag" \
+            --target "$GITHUB_SHA" \
+            --generate-notes
 
   frontend:
     name: JavaScript
