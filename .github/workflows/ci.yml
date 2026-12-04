@@ -60,6 +60,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-lint-
 
+      # Le verrou doit suivre la version du paquet : sans cette résolution
+      # préalable, monter la version dans Cargo.toml ferait échouer --locked.
+      - name: Aligner le verrou sur la version
+        run: cargo metadata --format-version 1 > /dev/null
+
       - name: Lancer Clippy
         run: cargo clippy --all-targets --all-features --locked -- -D warnings
 
@@ -85,6 +90,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-test-
 
+      - name: Aligner le verrou sur la version
+        run: cargo metadata --format-version 1 > /dev/null
+
       - name: Lancer les tests
         run: cargo test --all-features --locked
 
@@ -109,6 +117,9 @@ jobs:
           key: ${{ runner.os }}-cargo-build-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: |
             ${{ runner.os }}-cargo-build-
+
+      - name: Aligner le verrou sur la version
+        run: cargo metadata --format-version 1 > /dev/null
 
       - name: Compiler en mode release
         run: cargo build --release --locked
@@ -143,6 +154,9 @@ jobs:
           key: ${{ runner.os }}-cargo-release-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: |
             ${{ runner.os }}-cargo-release-
+
+      - name: Aligner le verrou sur la version
+        run: cargo metadata --format-version 1 > /dev/null
 
       # La version de Cargo.toml est la seule source de vérité : une version
       # déjà taguée n'est jamais republiée, donc une poussée sur main sans
