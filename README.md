@@ -40,7 +40,20 @@ cargo test
 
 Le workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) exécute ces
 trois contrôles, la compilation en mode release et une vérification de syntaxe
-des scripts de `static/js` (`node --check`).
+des scripts de `static/js` (`node --check`). Sur `main`, si tout est vert, il
+publie ensuite une release (voir ci-dessous).
+
+## Publication
+
+Quand toutes les vérifications passent sur `main`, le workflow publie une
+release GitHub taguée `v<version>`, la version étant lue dans `Cargo.toml`.
+L'unique asset est un binaire Linux compilé pour `x86_64-unknown-linux-gnu`,
+empaqueté en `generator-mermaid-<version>-x86_64-unknown-linux-gnu.tar.gz` et
+déposé à la fois sur la release et comme artefact du workflow.
+
+Repousser sur `main` sans changer la version ne crée pas de nouvelle release :
+l'archive de la release existante est simplement remplacée. Les pull requests
+ne publient jamais, elles se contentent de lancer les contrôles.
 
 ## Architecture
 
