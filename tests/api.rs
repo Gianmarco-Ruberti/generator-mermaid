@@ -106,6 +106,55 @@ async fn serves_editor_page() {
     assert!(html.contains("Générateur Mermaid"));
 }
 
+/// Appelle une route en lecture et renvoie le statut et le corps texte.
+async fn get_text(uri: &str) -> (StatusCode, String) {
+    let request = Request::builder()
+        .uri(uri)
+        .body(Body::empty())
+        .expect("la requête de test est constructible");
+
+    let response = router()
+        .oneshot(request)
+        .await
+        .expect("le routeur répond sans erreur de transport");
+
+    let status = response.status();
+    let bytes = response
+        .into_body()
+        .collect()
+        .await
+        .expect("le corps de réponse est lisible")
+        .to_bytes();
+    let body = String::from_utf8(bytes.to_vec()).expect("la réponse est de l'UTF-8 valide");
+    (status, body)
+}
+
+#[tokio::test]
+async fn serves_version_page() {
+    let (status, html) = get_text("/version").await;
+
+    assert_eq!(status, StatusCode::OK);
+    assert!(html.contains("État du service"));
+    assert!(html.contains("/static/js/version.js"));
+}
+
+#[tokio::test]
+async fn reports_running_version() {
+    let (status, body) = get_text("/api/version").await;
+
+    assert_eq!(status, StatusCode::OK);
+    let payload: Value = serde_json::from_str(&body).expect("la réponse est du JSON valide");
+    assert_eq!(payload["version"], env!("CARGO_PKG_VERSION"));
+    assert!(
+        payload["started_at_unix"].as_u64().unwrap_or(0) > 0,
+        "le démarrage est daté en secondes Unix"
+    );
+    assert!(
+        payload["uptime_seconds"].is_u64(),
+        "la durée de service est un entier de secondes"
+    );
+}
+
 #[tokio::test]
 async fn unknown_route_returns_404() {
     let request = Request::builder()

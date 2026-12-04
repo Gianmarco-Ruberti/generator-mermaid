@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="État du service : version du binaire, dernier commit, dernière release et intégration continue." />
+  <title>État du service — Générateur Mermaid</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <link rel="stylesheet" href="/static/css/version.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>État du service</h1>
+      <p>Version, commits, releases et intégration continue, rafraîchis régulièrement.</p>
+    </div>
+    <div class="actions">
+      <button id="refresh" class="button primary" type="button">Revérifier</button>
+      <a class="button" href="/">Retour à l'éditeur</a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="card">
+      <h2>Service en cours</h2>
+      <dl class="facts" id="service-facts"></dl>
+    </section>
+
+    <section class="card">
+      <h2>Dernier commit</h2>
+      <dl class="facts" id="commit-facts"></dl>
+    </section>
+
+    <section class="card">
+      <h2>Dernière release</h2>
+      <dl class="facts" id="release-facts"></dl>
+    </section>
+
+    <section class="card">
+      <h2>Intégration continue</h2>
+      <dl class="facts" id="ci-facts"></dl>
+    </section>
+
+    <section class="card">
+      <h2>Dépôt</h2>
+      <dl class="facts" id="repo-facts"></dl>
+    </section>
+
+    <section class="card">
+      <h2>Rafraîchissement</h2>
+      <dl class="facts">
+        <div>
+          <dt>Prochaine vérification</dt>
+          <dd id="next-check">…</dd>
+        </div>
+        <div>
+          <dt>Dernière vérification</dt>
+          <dd id="last-check">…</dd>
+        </div>
+        <div>
+          <dt>Quota GitHub</dt>
+          <dd id="quota">…</dd>
+        </div>
+      </dl>
+    </section>
+
+    <p class="erreur" id="erreur" role="status" aria-live="polite" hidden></p>
+
+    <noscript>
+      <p class="notice">Cette page a besoin de JavaScript pour interroger le serveur et GitHub.</p>
+    </noscript>
+  </main>
+
+  <script src="/static/js/version.js"></script>
+</body>
+</html>

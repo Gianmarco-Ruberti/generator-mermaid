@@ -1,4 +1,8 @@
-//! Routes HTTP : page de l'éditeur, API de génération et fichiers statiques.
+//! Routes HTTP : page de l'éditeur, page d'état, API de génération et fichiers
+//! statiques.
+
+use std::sync::OnceLock;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use axum::body::Bytes;
 use axum::extract::DefaultBodyLimit;
@@ -17,6 +21,14 @@ use crate::generator;
 /// besoin d'un moteur de template, aucun contenu n'y est injecté.
 const INDEX_HTML: &str = include_str!("../templates/index.html");
 
+/// Page d'état, embarquée elle aussi : elle interroge le serveur et GitHub
+/// depuis le navigateur, rien n'y est injecté côté Rust.
+const VERSION_HTML: &str = include_str!("../templates/version.html");
+
+/// Démarrage du processus, figé au premier appel : sert à afficher depuis
+/// combien de temps le service tourne.
+static STARTED_AT: OnceLock<SystemTime> = OnceLock::new();
+
 /// Taille maximale acceptée pour un diagramme envoyé par le navigateur.
 const MAX_BODY_BYTES: usize = 1024 * 1024;
 
@@ -26,10 +38,23 @@ pub struct CodeResponse {
     pub code: String,
 }
 
+/// Informations que seul le processus connaît : version compilée et durée de
+/// service. Tout le reste (commits, releases) vient de l'API GitHub.
+#[derive(Debug, Serialize)]
+pub struct VersionResponse {
+    pub version: &'static str,
+    pub started_at_unix: u64,
+    pub uptime_seconds: u64,
+}
+
 /// Construit le routeur de l'application.
 pub fn router() -> Router {
+    STARTED_AT.get_or_init(SystemTime::now);
+
     Router::new()
         .route("/", get(index))
+        .route("/version", get(version_page))
+        .route("/api/version", get(version_info))
         .route("/sante", get(health))
         .route("/api/code", post(generate))
         .nest_service("/static", serve_static())
@@ -45,6 +70,31 @@ fn serve_static() -> ServeDir {
 
 async fn index() -> Html<&'static str> {
     Html(INDEX_HTML)
+}
+
+async fn version_page() -> Html<&'static str> {
+    Html(VERSION_HTML)
+}
+
+/// Version et disponibilité du service, lues par la page d'état.
+async fn version_info() -> Json<VersionResponse> {
+    let started = *STARTED_AT.get_or_init(SystemTime::now);
+    // Une horloge qui recule ne doit pas faire échouer la page : on retombe
+    // alors sur une durée nulle plutôt que de paniquer.
+    let uptime_seconds = SystemTime::now()
+        .duration_since(started)
+        .map(|duree| duree.as_secs())
+        .unwrap_or(0);
+    let started_at_unix = started
+        .duration_since(UNIX_EPOCH)
+        .map(|duree| duree.as_secs())
+        .unwrap_or(0);
+
+    Json(VersionResponse {
+        version: env!("CARGO_PKG_VERSION"),
+        started_at_unix,
+        uptime_seconds,
+    })
 }
 
 /// Sonde utilisée par l'hébergeur pour vérifier que le service répond.
@@ -76,5 +126,11 @@ mod tests {
     #[test]
     fn index_template_is_embedded() {
         assert!(INDEX_HTML.contains("<!DOCTYPE html>"));
+    }
+
+    #[test]
+    fn version_template_is_embedded() {
+        assert!(VERSION_HTML.contains("<!DOCTYPE html>"));
+        assert!(VERSION_HTML.contains("version.js"));
     }
 }

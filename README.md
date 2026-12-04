@@ -68,6 +68,8 @@ pull requests ne publient jamais, elles se contentent de lancer les contrôles.
 | `src/validation.rs` | Contrôle des identifiants, libellés et limites de taille. |
 | `src/generator/` | Génération du code Mermaid, un module par famille. |
 | `templates/index.html` | Page unique, servie telle quelle (aucune donnée injectée). |
+| `templates/version.html` | Page d'état `/version` : version, dernier commit, dernière release, CI. |
+| `static/js/version.js` | Interroge `/api/version` et l'API GitHub, compte à rebours du rafraîchissement. |
 | `static/js/graph.js` | Éditeur SVG : glisser-déposer, création de liens. |
 | `static/js/table.js` | Formulaires générés à partir de `types.js`. |
 | `static/js/app.js` | Envoi du modèle à l'API, affichage du code et de l'aperçu. |

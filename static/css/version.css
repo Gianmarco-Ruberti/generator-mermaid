@@ -1,0 +1,83 @@
+/* Page d'état : une grille de cartes, chaque carte listant des paires
+   libellé/valeur. Les couleurs et les cartes viennent d'app.css. */
+
+.page {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  padding: 16px;
+  align-content: start;
+  overflow-y: auto;
+}
+
+a.button {
+  display: inline-block;
+  text-decoration: none;
+}
+
+a.button:hover {
+  text-decoration: none;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--trait);
+}
+
+.facts > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.facts dt {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texte-doux);
+}
+
+.facts dd {
+  margin: 0;
+  text-align: right;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.facts a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.facts a:hover {
+  text-decoration: underline;
+}
+
+/* Une valeur manquante reste lisible sans casser l'alignement. */
+.facts dd.vide {
+  color: var(--texte-doux);
+  font-style: italic;
+}
+
+.erreur {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  background: #fdf2f2;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+}
