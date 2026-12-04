@@ -113,6 +113,81 @@ jobs:
       - name: Compiler en mode release
         run: cargo build --release --locked
 
+  release:
+    name: Publication x86
+
+    # Une pull request ne peut pas publier et son code n'est pas encore validé :
+    # la release n'est créée qu'une fois tout le reste au vert sur main.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [format, lint, test, build, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer la toolchain Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+
+      - name: Mettre en cache les dépendances
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-release-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-release-
+
+      - name: Compiler pour x86_64
+        run: cargo build --release --locked --target x86_64-unknown-linux-gnu
+
+      # La version vient de Cargo.toml : une seule source de vérité, pas de
+      # numéro à recopier dans le workflow.
+      - name: Empaqueter le binaire
+        id: package
+        run: |
+          set -euo pipefail
+          version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
+          if [ -z "$version" ] || [ "$version" = "null" ]; then
+            echo "Version introuvable dans Cargo.toml" >&2
+            exit 1
+          fi
+          archive="generator-mermaid-${version}-x86_64-unknown-linux-gnu.tar.gz"
+          tar -czf "$archive" -C target/x86_64-unknown-linux-gnu/release generator-mermaid
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "tag=v${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Déposer le binaire comme artefact du workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: generator-mermaid-x86_64-unknown-linux-gnu
+          path: ${{ steps.package.outputs.archive }}
+          if-no-files-found: error
+
+      - name: Créer la release GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="${{ steps.package.outputs.tag }}"
+          archive="${{ steps.package.outputs.archive }}"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            # Release déjà publiée pour cette version : on remplace l'archive
+            # sans échouer, pour qu'une nouvelle poussée sur main reste verte.
+            gh release upload "$tag" "$archive" --clobber
+          else
+            gh release create "$tag" "$archive" \
+              --title "$tag" \
+              --target "$GITHUB_SHA" \
+              --generate-notes
+          fi
+
   frontend:
     name: JavaScript
     runs-on: ubuntu-latest
