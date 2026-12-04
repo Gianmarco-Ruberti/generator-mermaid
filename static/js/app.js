@@ -37,6 +37,7 @@ window.MermaidEditor = window.MermaidEditor || {};
   let editor = null;
   let table = null;
   let timer = null;
+  let previewTimer = null;
   let controller = null;
   let mermaidPromise = null;
   let previewCounter = 0;
@@ -209,7 +210,11 @@ window.MermaidEditor = window.MermaidEditor || {};
       }
 
       state.code = body.code;
-      elements.code.textContent = state.code;
+      // Ne pas réécrire le champ si le contenu est identique : cela
+      // replacerait le curseur à zéro à chaque modification de l'éditeur.
+      if (elements.code.value !== state.code) {
+        elements.code.value = state.code;
+      }
       setStatus("Code à jour.");
       renderPreview();
     } catch (error) {
@@ -270,8 +275,17 @@ window.MermaidEditor = window.MermaidEditor || {};
     });
   }
 
+  /** Attend la fin de la frappe avant de redessiner l'aperçu. */
+  function schedulePreview() {
+    if (previewTimer) {
+      clearTimeout(previewTimer);
+    }
+    previewTimer = setTimeout(renderPreview, DEBOUNCE_MS);
+  }
+
   async function renderPreview() {
     if (!state.code) {
+      elements.preview.replaceChildren();
       return;
     }
     const mermaid = await loadMermaid();
@@ -322,6 +336,14 @@ window.MermaidEditor = window.MermaidEditor || {};
 
     elements.typeSelect.addEventListener("change", function () {
       selectType(elements.typeSelect.value);
+    });
+
+    // Le code est éditable : la frappe devient la source de l'aperçu, sans
+    // repasser par le serveur ni écraser le contenu de l'éditeur visuel.
+    elements.code.addEventListener("input", function () {
+      state.code = elements.code.value;
+      setStatus("Code modifié.");
+      schedulePreview();
     });
 
     elements.direction.addEventListener("change", function () {
