@@ -479,6 +479,22 @@ button:focus-visible {
   justify-content: center;
   background: #fff;
   min-height: 100%;
+  position: relative;
+}
+
+/* Pastille discrète : le dernier aperçu valide reste affiché dessous. */
+.preview-error {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 8px;
+  border: 1px solid var(--danger);
+  border-radius: 999px;
+  background: #fdf2f2;
+  color: var(--danger);
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
 }
 
 .preview svg {
