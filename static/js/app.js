@@ -6,6 +6,7 @@ window.MermaidEditor = window.MermaidEditor || {};
 
   const API_URL = "/api/code";
   const DEBOUNCE_MS = 140;
+  const PREVIEW_ID_PREFIX = "apercu-";
 
   const state = {
     type: "flowchart",
@@ -237,6 +238,38 @@ window.MermaidEditor = window.MermaidEditor || {};
     return mermaidPromise;
   }
 
+  /** Signale une syntaxe invalide par une pastille discrète. */
+  function showSyntaxWarning() {
+    clearSyntaxWarning();
+    const badge = document.createElement("span");
+    badge.id = "preview-error";
+    badge.className = "preview-error";
+    badge.setAttribute("role", "status");
+    badge.textContent = "Syntaxe invalide";
+    elements.preview.appendChild(badge);
+  }
+
+  function clearSyntaxWarning() {
+    const badge = document.getElementById("preview-error");
+    if (badge) {
+      badge.remove();
+    }
+  }
+
+  /**
+   * Retire les nœuds que mermaid laisse dans <body> après un rendu raté.
+   * On se limite aux enfants directs du corps de page pour ne pas effacer
+   * l'aperçu déjà affiché.
+   */
+  function removeStrayNodes(id) {
+    ["d" + id, id].forEach(function (candidate) {
+      const node = document.getElementById(candidate);
+      if (node && node.parentNode === document.body) {
+        node.remove();
+      }
+    });
+  }
+
   async function renderPreview() {
     if (!state.code) {
       return;
@@ -246,12 +279,26 @@ window.MermaidEditor = window.MermaidEditor || {};
       elements.preview.textContent = "Aperçu indisponible : mermaid.js n'a pas pu être chargé.";
       return;
     }
+
+    // Valider avant de dessiner : sur un code invalide, `render` insère son
+    // propre visuel « Syntax error » en pleine page (comportement de mermaid).
+    const valid = await mermaid.parse(state.code, { suppressErrors: true }).catch(function () {
+      return false;
+    });
+    if (!valid) {
+      showSyntaxWarning();
+      return;
+    }
+
     previewCounter += 1;
+    const id = PREVIEW_ID_PREFIX + previewCounter;
     try {
-      const result = await mermaid.render("apercu-" + previewCounter, state.code);
+      const result = await mermaid.render(id, state.code);
       elements.preview.innerHTML = result.svg;
+      clearSyntaxWarning();
     } catch (error) {
-      elements.preview.textContent = "Le diagramme n'a pas pu être dessiné par mermaid.js.";
+      removeStrayNodes(id);
+      showSyntaxWarning();
     }
   }
 
