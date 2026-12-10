@@ -66,6 +66,32 @@ async fn rejects_inconsistent_diagram_with_french_message() {
     assert!(message.contains("inconnu"));
 }
 
+/// Envoie une requête JSON-RPC au serveur MCP.
+async fn post_mcp(payload: Value) -> (StatusCode, Value) {
+    let request = Request::builder()
+        .method("POST")
+        .uri("/mcp")
+        .header(header::CONTENT_TYPE, "application/json")
+        .header(header::ACCEPT, "application/json, text/event-stream")
+        .body(Body::from(payload.to_string()))
+        .expect("la requête de test est constructible");
+
+    let response = router()
+        .oneshot(request)
+        .await
+        .expect("le routeur répond sans erreur de transport");
+
+    let status = response.status();
+    let bytes = response
+        .into_body()
+        .collect()
+        .await
+        .expect("le corps de réponse est lisible")
+        .to_bytes();
+    let body: Value = serde_json::from_slice(&bytes).expect("la réponse est du JSON valide");
+    (status, body)
+}
+
 #[tokio::test]
 async fn rejects_unreadable_payload() {
     let request = Request::builder()
@@ -336,6 +362,62 @@ async fn generates_yaml_document() {
     .await;
 
     assert!(code.starts_with("yaml\nservice: facturation"));
+}
+
+#[tokio::test]
+async fn serves_mcp_initialize() {
+    let (status, body) = post_mcp(json!({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": { "protocolVersion": "2025-06-18", "capabilities": {} }
+    }))
+    .await;
+
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["result"]["serverInfo"]["name"], "generator-mermaid");
+}
+
+#[tokio::test]
+async fn generates_code_through_mcp() {
+    let (status, body) = post_mcp(json!({
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+            "name": "generate_mermaid",
+            "arguments": {
+                "diagram": {
+                    "kind": "radar",
+                    "axes": [{ "id": "a", "label": "A" }],
+                    "curves": [{ "id": "c", "values": [3] }]
+                }
+            }
+        }
+    }))
+    .await;
+
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["result"]["isError"], false);
+    let text = body["result"]["content"][0]["text"]
+        .as_str()
+        .expect("le contenu texte est présent");
+    assert!(text.starts_with("radar-beta"));
+}
+
+#[tokio::test]
+async fn mcp_rejects_get() {
+    let request = Request::builder()
+        .uri("/mcp")
+        .body(Body::empty())
+        .expect("la requête de test est constructible");
+
+    let response = router()
+        .oneshot(request)
+        .await
+        .expect("le routeur répond sans erreur de transport");
+
+    assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
 }
 
 #[tokio::test]
