@@ -54,3 +54,11 @@ construit visuellement. Les besoins réels sont limités :
 - **Actix-web** : équivalent fonctionnel ; axum a été retenu pour son
   intégration directe avec `tower`/`hyper` et une surface d'API plus petite.
 - **Base de données (SQLite/Postgres)** : aucun besoin de persistance identifié.
+
+## Mise à jour (10 décembre 2026)
+
+L'aperçu charge désormais mermaid.js 12 : les familles `-beta` et les
+ diagrammes JSON/YAML n'existent pas en version 11. Le front compte sept
+scripts au lieu de trois (`i18n.js`, `types.js`, `payload.js`, `graph.js`,
+`table.js`, `app.js`, `version.js`), et un serveur MCP (`src/mcp.rs`) réutilise
+le même pipeline de génération. Les autres décisions restent inchangées.

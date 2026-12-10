@@ -6,5 +6,6 @@
 pub mod diagram;
 pub mod error;
 pub mod generator;
+pub mod mcp;
 pub mod routes;
 pub mod validation;

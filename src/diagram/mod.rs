@@ -7,6 +7,9 @@
 
 use serde::{Deserialize, Serialize};
 
+mod extras;
+pub use extras::*;
+
 /// Nombre maximal de nœuds ou d'entités dans un diagramme.
 pub const MAX_NODES: usize = 200;
 /// Nombre maximal de relations ou de liens.
@@ -42,6 +45,28 @@ pub enum Diagram {
     Block(BlockDiagram),
     Requirement(RequirementDiagram),
     C4(C4Diagram),
+    Radar(RadarChart),
+    Treemap(TreemapDiagram),
+    Architecture(ArchitectureDiagram),
+    Ishikawa(IshikawaDiagram),
+    Usecase(UsecaseDiagram),
+    Venn(VennDiagram),
+    Treeview(TreeViewDiagram),
+    Wardley(WardleyMap),
+    Cynefin(CynefinDiagram),
+    #[serde(rename = "zenuml")]
+    Zenuml(ZenumlDiagram),
+    #[serde(rename = "eventmodeling")]
+    EventModeling(EventModelingDiagram),
+    Railroad(TextDocument),
+    #[serde(rename = "railroad_ebnf")]
+    RailroadEbnf(TextDocument),
+    #[serde(rename = "railroad_abnf")]
+    RailroadAbnf(TextDocument),
+    #[serde(rename = "railroad_peg")]
+    RailroadPeg(TextDocument),
+    Json(TextDocument),
+    Yaml(TextDocument),
 }
 
 /// Sens de lecture d'un diagramme orienté.

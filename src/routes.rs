@@ -6,7 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use axum::body::Bytes;
 use axum::extract::DefaultBodyLimit;
-use axum::response::Html;
+use axum::http::StatusCode;
+use axum::response::{Html, IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::Serialize;
@@ -16,6 +17,7 @@ use tower_http::trace::TraceLayer;
 use crate::diagram::Diagram;
 use crate::error::AppError;
 use crate::generator;
+use crate::mcp;
 
 /// Page unique de l'éditeur, embarquée dans le binaire : le serveur n'a pas
 /// besoin d'un moteur de template, aucun contenu n'y est injecté.
@@ -57,6 +59,7 @@ pub fn router() -> Router {
         .route("/api/version", get(version_info))
         .route("/sante", get(health))
         .route("/api/code", post(generate))
+        .route("/mcp", post(mcp_call).get(mcp_stream))
         .nest_service("/static", serve_static())
         .fallback(not_found)
         .layer(DefaultBodyLimit::max(MAX_BODY_BYTES))
@@ -113,6 +116,24 @@ async fn generate(body: Bytes) -> Result<Json<CodeResponse>, AppError> {
 
     let code = generator::render(&diagram)?;
     Ok(Json(CodeResponse { code }))
+}
+
+/// Point d'entrée du serveur MCP : une requête JSON-RPC, une réponse.
+async fn mcp_call(body: Bytes) -> Response {
+    match mcp::handle(&body) {
+        mcp::Reply::Json(value) => Json(value).into_response(),
+        mcp::Reply::Accepted => StatusCode::ACCEPTED.into_response(),
+    }
+}
+
+/// Le transport MCP n'ouvre pas de flux SSE ici : seules les requêtes POST
+/// sont acceptées, le client n'a donc rien à écouter.
+async fn mcp_stream() -> Response {
+    (
+        StatusCode::METHOD_NOT_ALLOWED,
+        "Le serveur MCP accepte uniquement les requêtes POST.",
+    )
+        .into_response()
 }
 
 async fn not_found() -> AppError {
