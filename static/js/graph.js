@@ -44,6 +44,10 @@ window.MermaidEditor = window.MermaidEditor || {};
     return lines.slice(0, 4);
   }
 
+  const tr = function (text) {
+    return namespace.t ? namespace.t(text) : text;
+  };
+
   function create(host, options) {
     const callbacks = options || {};
     const svg = element("svg", { xmlns: SVG_NS });
@@ -436,7 +440,7 @@ window.MermaidEditor = window.MermaidEditor || {};
 
     function addNode(point) {
       const id = nextId();
-      state.nodes.push({ id: id, label: "Nœud " + (state.nodes.length + 1), extra: {} });
+      state.nodes.push({ id: id, label: tr("Nœud") + " " + (state.nodes.length + 1), extra: {} });
       const bounds = host.getBoundingClientRect();
       state.positions[id] = point || {
         x: Math.max(120, bounds.width / 2) + (state.nodes.length % 4) * 12,

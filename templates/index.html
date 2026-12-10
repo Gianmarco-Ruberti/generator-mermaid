@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Éditeur visuel qui génère du code Mermaid : organigrammes, séquences, classes, Gantt et plus." />
-  <title>Générateur Mermaid visuel</title>
+  <meta name="description" data-i18n-content content="Éditeur visuel qui génère du code Mermaid : organigrammes, séquences, classes, Gantt et plus." />
+  <title data-i18n>Générateur Mermaid visuel</title>
   <link rel="stylesheet" href="/static/css/app.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>Générateur Mermaid</h1>
-      <p>Composez le schéma, le code s'écrit tout seul.</p>
+      <h1 data-i18n>Générateur Mermaid</h1>
+      <p data-i18n>Composez le schéma, le code s'écrit tout seul.</p>
     </div>
     <div class="actions">
-      <button id="copy-code" class="button primary" type="button">Copier le code</button>
-      <button id="download-code" class="button" type="button">Télécharger .mmd</button>
-      <a class="button" href="/version">Version</a>
+      <select id="language-select" class="language" data-language-select data-i18n-label aria-label="Langue"></select>
+      <button id="copy-code" class="button primary" data-i18n type="button">Copier le code</button>
+      <button id="download-code" class="button" data-i18n type="button">Télécharger .mmd</button>
+      <a class="button" data-i18n href="/version">État du service</a>
     </div>
   </header>
 
@@ -24,60 +25,61 @@
     <aside class="sidebar">
       <section class="card">
         <label class="field">
-          <span>Type de diagramme</span>
+          <span data-i18n>Type de diagramme</span>
           <select id="type-select"></select>
         </label>
         <p class="hint" id="type-hint"></p>
       </section>
 
       <section class="card" id="canvas-tools" hidden>
-        <h2>Mise en page</h2>
+        <h2 data-i18n>Mise en page</h2>
         <label class="field">
-          <span>Direction</span>
+          <span data-i18n>Direction</span>
           <select id="direction-select">
-            <option value="TD">Haut vers le bas</option>
-            <option value="BT">Bas vers le haut</option>
-            <option value="LR">Gauche vers la droite</option>
-            <option value="RL">Droite vers la gauche</option>
+            <option value="TD" data-i18n>Haut vers le bas</option>
+            <option value="BT" data-i18n>Bas vers le haut</option>
+            <option value="LR" data-i18n>Gauche vers la droite</option>
+            <option value="RL" data-i18n>Droite vers la gauche</option>
           </select>
         </label>
         <div class="button-row">
-          <button id="add-node" class="button" type="button">Ajouter un nœud</button>
-          <button id="delete-selection" class="button danger" type="button" disabled>Supprimer</button>
+          <button id="add-node" class="button" data-i18n type="button">Ajouter un nœud</button>
+          <button id="delete-selection" class="button danger" data-i18n type="button" disabled>Supprimer</button>
         </div>
       </section>
 
       <section class="card" id="inspector" hidden>
-        <h2 id="inspector-title">Sélection</h2>
+        <h2 id="inspector-title" data-i18n>Sélection</h2>
         <div id="inspector-fields" class="inspector-fields"></div>
       </section>
     </aside>
 
     <section class="workspace">
       <div id="canvas-host" class="canvas-host" tabindex="0" role="application"
-           aria-label="Plan du diagramme"></div>
+           data-i18n-label aria-label="Plan du diagramme"></div>
       <div id="table-host" class="table-host" hidden></div>
       <noscript>
-        <p class="notice">Cet éditeur a besoin de JavaScript pour fonctionner.</p>
+        <p class="notice" data-i18n>Cet éditeur a besoin de JavaScript pour fonctionner.</p>
       </noscript>
     </section>
 
     <aside class="output">
       <div class="tabs" role="tablist">
-        <button class="tab is-active" data-tab="code" role="tab" aria-selected="true">Code Mermaid</button>
-        <button class="tab" data-tab="preview" role="tab" aria-selected="false">Aperçu</button>
+        <button class="tab is-active" data-tab="code" role="tab" aria-selected="true" data-i18n>Code Mermaid</button>
+        <button class="tab" data-tab="preview" role="tab" aria-selected="false" data-i18n>Aperçu</button>
       </div>
       <div class="tab-panel" data-panel="code">
         <textarea id="code" class="code-editor" spellcheck="false" autocomplete="off"
-                  placeholder="Le code Mermaid s'écrit ici : modifiez-le librement."></textarea>
+                  data-i18n-placeholder placeholder="Le code Mermaid s'écrit ici : modifiez-le librement."></textarea>
       </div>
       <div class="tab-panel" data-panel="preview" hidden>
         <div id="preview" class="preview"></div>
       </div>
-      <p class="status" id="status" role="status" aria-live="polite">Prêt.</p>
+      <p class="status" id="status" role="status" aria-live="polite" data-i18n>Prêt.</p>
     </aside>
   </main>
 
+  <script src="/static/js/i18n.js"></script>
   <script src="/static/js/types.js"></script>
   <script src="/static/js/payload.js"></script>
   <script src="/static/js/graph.js"></script>

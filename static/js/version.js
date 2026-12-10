@@ -4,6 +4,14 @@
 (function () {
   "use strict";
 
+  const i18n = window.MermaidEditor || {};
+  const tr = function (text) {
+    return i18n.t ? i18n.t(text) : text;
+  };
+  const locale = function () {
+    return i18n.locale ? i18n.locale() : "fr-FR";
+  };
+
   const OWNER = "Gianmarco-Ruberti";
   const REPO = "generator-mermaid";
   const GH_API = "https://api.github.com/repos/" + OWNER + "/" + REPO;
@@ -26,6 +34,10 @@
 
   let nextCheckAt = 0;
   let countdownTimer = null;
+  // Dernier état connu : un changement de langue réaffiche sans reinterroger
+  // GitHub, dont le quota anonyme est limité.
+  let lastResults = null;
+  let lastLatency = 0;
 
   /* ------------------------------------------------------------------ */
   /* Mise en forme                                                       */
@@ -39,7 +51,7 @@
     if (Number.isNaN(date.getTime())) {
       return "";
     }
-    return date.toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+    return date.toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
   }
 
   /** « il y a 3 jours », « dans 2 minutes ». */
@@ -48,7 +60,7 @@
     if (!value || Number.isNaN(date.getTime())) {
       return "";
     }
-    const format = new Intl.RelativeTimeFormat("fr", { numeric: "auto" });
+    const format = new Intl.RelativeTimeFormat(locale(), { numeric: "auto" });
     const seconds = (date.getTime() - Date.now()) / 1000;
     const steps = [
       ["year", 31536000],
@@ -71,7 +83,7 @@
     let left = Math.max(0, Math.floor(totalSeconds));
     const parts = [];
     const units = [
-      ["j", 86400],
+      [tr("j"), 86400],
       ["h", 3600],
       ["min", 60],
       ["s", 1]
@@ -91,22 +103,22 @@
   function formatStatus(status, conclusion) {
     if (status !== "completed") {
       const enCours = {
-        queued: "en attente",
-        in_progress: "en cours",
-        requested: "demandé",
-        waiting: "en attente"
+        queued: tr("en attente"),
+        in_progress: tr("en cours"),
+        requested: tr("demandé"),
+        waiting: tr("en attente")
       };
       return enCours[status] || status;
     }
     const finitions = {
-      success: "réussi",
-      failure: "échec",
-      cancelled: "annulé",
-      skipped: "ignoré",
-      timed_out: "expiré",
-      neutral: "sans verdict"
+      success: tr("réussi"),
+      failure: tr("échec"),
+      cancelled: tr("annulé"),
+      skipped: tr("ignoré"),
+      timed_out: tr("expiré"),
+      neutral: tr("sans verdict")
     };
-    return finitions[conclusion] || conclusion || "terminé";
+    return finitions[conclusion] || conclusion || tr("terminé");
   }
 
   function formatSize(kilobytes) {
@@ -114,8 +126,10 @@
       return "";
     }
     return kilobytes >= 1024
-      ? (kilobytes / 1024).toFixed(1).replace(".", ",") + " Mo"
-      : kilobytes + " Ko";
+      ? new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(kilobytes / 1024) +
+          " " +
+          tr("Mo")
+      : kilobytes + " " + tr("Ko");
   }
 
   /** Remplit une liste de définitions ; les valeurs vides sont ignorées. */
@@ -127,7 +141,7 @@
       }
       const item = document.createElement("div");
       const term = document.createElement("dt");
-      term.textContent = row.label;
+      term.textContent = tr(row.label);
       const value = document.createElement("dd");
       if (row.link) {
         const link = document.createElement("a");
@@ -144,10 +158,10 @@
     if (target.childElementCount === 0) {
       const item = document.createElement("div");
       const term = document.createElement("dt");
-      term.textContent = "État";
+      term.textContent = tr("Valeur");
       const value = document.createElement("dd");
       value.className = "vide";
-      value.textContent = "indisponible";
+      value.textContent = tr("indisponible");
       item.append(term, value);
       target.appendChild(item);
     }
@@ -186,7 +200,7 @@
 
   function renderService(result, latencyMs) {
     if (result.status !== "fulfilled") {
-      fillFacts(elements.service, [{ label: "Serveur", value: "injoignable" }]);
+      fillFacts(elements.service, [{ label: "Serveur", value: tr("injoignable") }]);
       return;
     }
     const data = result.value;
@@ -201,7 +215,7 @@
 
   function renderCommit(result) {
     if (result.status !== "fulfilled") {
-      fillFacts(elements.commit, [{ label: "Dernier commit", value: "indisponible" }]);
+      fillFacts(elements.commit, [{ label: "Dernier commit", value: tr("indisponible") }]);
       return;
     }
     const commit = result.value.corps;
@@ -219,8 +233,8 @@
   function renderRelease(result) {
     if (result.status !== "fulfilled") {
       const message = result.reason && result.reason.message === "introuvable"
-        ? "aucune release publiée"
-        : "indisponible";
+        ? tr("aucune release publiée")
+        : tr("indisponible");
       fillFacts(elements.release, [{ label: "Dernière release", value: message }]);
       return;
     }
@@ -240,13 +254,13 @@
 
   function renderCi(result) {
     if (result.status !== "fulfilled") {
-      fillFacts(elements.ci, [{ label: "Dernier passage", value: "indisponible" }]);
+      fillFacts(elements.ci, [{ label: "Dernier passage", value: tr("indisponible") }]);
       return;
     }
     const runs = result.value.corps.workflow_runs;
     const run = Array.isArray(runs) ? runs[0] : null;
     if (!run) {
-      fillFacts(elements.ci, [{ label: "Dernier passage", value: "aucun" }]);
+      fillFacts(elements.ci, [{ label: "Dernier passage", value: tr("aucun") }]);
       return;
     }
     fillFacts(elements.ci, [
@@ -264,7 +278,7 @@
 
   function renderRepo(result) {
     if (result.status !== "fulfilled") {
-      fillFacts(elements.repo, [{ label: "Dépôt", value: "indisponible" }]);
+      fillFacts(elements.repo, [{ label: "Dépôt", value: tr("indisponible") }]);
       return;
     }
     const repo = result.value.corps;
@@ -274,7 +288,7 @@
       { label: "Étoiles", value: String(repo.stargazers_count || 0) },
       { label: "Forks", value: String(repo.forks_count || 0) },
       { label: "Issues ouvertes", value: String(repo.open_issues_count || 0) },
-      { label: "Licence", value: repo.license ? repo.license.name : "non précisée" },
+      { label: "Licence", value: repo.license ? repo.license.name : tr("non précisée") },
       { label: "Langage principal", value: repo.language || "" },
       { label: "Taille", value: formatSize(repo.size) },
       { label: "Dernière poussée", value: formatRelative(repo.pushed_at) }
@@ -287,7 +301,7 @@
 
   function updateCountdown() {
     const left = Math.max(0, nextCheckAt - Date.now());
-    elements.next.textContent = "dans " + formatDuration(Math.ceil(left / 1000));
+    elements.next.textContent = tr("dans") + " " + formatDuration(Math.ceil(left / 1000));
   }
 
   function scheduleNextRefresh() {
@@ -318,10 +332,26 @@
       github("/releases/latest"),
       github("/actions/runs?branch=main&per_page=1")
     ]);
-    const latency = Math.round(performance.now() - startedAt);
+    lastLatency = Math.round(performance.now() - startedAt);
+    lastResults = results;
+    renderResults();
 
-    const [local, repo, commit, release, run] = results;
-    renderService(local, latency);
+    elements.last.textContent = new Date().toLocaleTimeString(locale());
+
+    elements.refresh.disabled = false;
+    scheduleNextRefresh();
+  }
+
+  /**
+   * Affiche le dernier jeu de données connu. Séparé du rafraîchissement pour
+   * pouvoir changer de langue sans consommer le quota de l'API GitHub.
+   */
+  function renderResults() {
+    if (!lastResults) {
+      return;
+    }
+    const [local, repo, commit, release, run] = lastResults;
+    renderService(local, lastLatency);
     renderRepo(repo);
     renderCommit(commit);
     renderRelease(release);
@@ -332,22 +362,26 @@
       return result.status === "rejected" && result.reason && result.reason.message === "quota";
     });
     if (quotaAtteint) {
-      elements.error.textContent =
-        "GitHub limite les requêtes anonymes : les données du dépôt sont incomplètes, réessayez plus tard.";
+      elements.error.textContent = tr(
+        "GitHub limite les requêtes anonymes : les données du dépôt sont incomplètes, réessayez plus tard."
+      );
       elements.error.hidden = false;
     } else if (local.status === "rejected") {
-      elements.error.textContent = "Le serveur n'a pas répondu : vérifiez qu'il est démarré.";
+      elements.error.textContent = tr("Le serveur n'a pas répondu : vérifiez qu'il est démarré.");
       elements.error.hidden = false;
     }
 
     const remaining = repo.status === "fulfilled" ? repo.value.entetes.get("x-ratelimit-remaining") : null;
     elements.quota.textContent = remaining
-      ? remaining + " requêtes restantes sur 60 par heure"
-      : "quota inconnu";
-    elements.last.textContent = new Date().toLocaleTimeString("fr-FR");
+      ? remaining + " " + tr("requêtes restantes sur 60 par heure")
+      : tr("quota inconnu");
+  }
 
-    elements.refresh.disabled = false;
-    scheduleNextRefresh();
+  if (i18n.onLanguageChange) {
+    i18n.onLanguageChange(function () {
+      renderResults();
+      updateCountdown();
+    });
   }
 
   elements.refresh.addEventListener("click", refresh);

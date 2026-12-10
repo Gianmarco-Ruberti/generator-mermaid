@@ -14,6 +14,9 @@ Mermaid correspondant, affiché à côté de son aperçu.
   kanban, blocs, exigences et C4.
 - **Aperçu en direct** (mermaid.js, chargé depuis un CDN) et code copiable ou
   téléchargeable.
+- **Interface bilingue** (français, anglais) : la langue du navigateur décide au
+  premier chargement — français pour toute autre langue —, le sélecteur de
+  l'en-tête permet d'en changer et le choix est mémorisé dans le navigateur.
 - **Validation serveur** de chaque identifiant et libellé : les messages
   d'erreur sont en français et exploitables tels quels.
 
@@ -70,6 +73,7 @@ pull requests ne publient jamais, elles se contentent de lancer les contrôles.
 | `templates/index.html` | Page unique, servie telle quelle (aucune donnée injectée). |
 | `templates/version.html` | Page d'état `/version` : version, dernier commit, dernière release, CI. |
 | `static/js/version.js` | Interroge `/api/version` et l'API GitHub, compte à rebours du rafraîchissement. |
+| `static/js/i18n.js` | Langue de l'interface : détection, choix mémorisé, dictionnaire anglais. |
 | `static/js/graph.js` | Éditeur SVG : glisser-déposer, création de liens. |
 | `static/js/table.js` | Formulaires générés à partir de `types.js`. |
 | `static/js/app.js` | Envoi du modèle à l'API, affichage du code et de l'aperçu. |
@@ -93,3 +97,5 @@ front, mermaid.js en CDN pour le seul aperçu.
 - Les types expérimentaux `radar`, `treemap`, `architecture`, `zenuml` et
   `mindmap` en dehors de l'arbre simple ne sont pas proposés.
 - Aucune sauvegarde : recharger la page repart du diagramme d'exemple.
+- Seule l'interface est traduite : les messages de validation renvoyés par
+  l'API restent en français, même quand l'anglais est sélectionné.

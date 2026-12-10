@@ -77,6 +77,14 @@ h2 {
   gap: 8px;
 }
 
+/* Sélecteur de langue : la règle générale des `select` le ferait occuper
+   toute la largeur de la barre. */
+.language {
+  width: auto;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* Structure */
 
 .layout {

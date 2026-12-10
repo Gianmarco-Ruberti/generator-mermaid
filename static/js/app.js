@@ -4,6 +4,11 @@ window.MermaidEditor = window.MermaidEditor || {};
 (function (namespace) {
   "use strict";
 
+  /** Traduit un texte d'interface ; sans dictionnaire chargé, il reste inchangé. */
+  const tr = function (text) {
+    return namespace.t ? namespace.t(text) : text;
+  };
+
   const API_URL = "/api/code";
   const DEBOUNCE_MS = 140;
   const PREVIEW_ID_PREFIX = "apercu-";
@@ -87,13 +92,13 @@ window.MermaidEditor = window.MermaidEditor || {};
     }
 
     if (selection.kind === "node") {
-      elements.inspectorTitle.textContent = "Nœud";
+      elements.inspectorTitle.textContent = tr("Nœud");
       const node = editor.getSelectedNode();
       if (!node) {
         return;
       }
       elements.inspectorFields.appendChild(
-        namespace.buildField({ key: "label", label: "Libellé", type: "text" }, node.label, function (value) {
+        namespace.buildField({ key: "label", label: tr("Libellé"), type: "text" }, node.label, function (value) {
           editor.updateLabel(value);
           schedule();
         })
@@ -110,13 +115,13 @@ window.MermaidEditor = window.MermaidEditor || {};
       return;
     }
 
-    elements.inspectorTitle.textContent = "Lien";
+    elements.inspectorTitle.textContent = tr("Lien");
     const edge = editor.getSelectedEdge();
     if (!edge) {
       return;
     }
     elements.inspectorFields.appendChild(
-      namespace.buildField({ key: "label", label: "Libellé du lien", type: "text" }, edge.label, function (value) {
+      namespace.buildField({ key: "label", label: tr("Libellé du lien"), type: "text" }, edge.label, function (value) {
         editor.updateLabel(value);
         schedule();
       })
@@ -132,6 +137,33 @@ window.MermaidEditor = window.MermaidEditor || {};
     });
   }
 
+  /** Reconstruit la liste des types : leurs libellés dépendent de la langue. */
+  function renderTypeOptions() {
+    const selected = elements.typeSelect.value || state.type;
+    elements.typeSelect.replaceChildren();
+    namespace.typeOrder.forEach(function (key) {
+      const option = document.createElement("option");
+      option.value = key;
+      option.textContent = tr(namespace.types[key].label);
+      elements.typeSelect.appendChild(option);
+    });
+    elements.typeSelect.value = selected;
+  }
+
+  /** Réaffiche tout ce qui est construit en JavaScript après un changement de langue. */
+  function applyLanguage() {
+    renderTypeOptions();
+
+    const config = namespace.types[state.type];
+    elements.hint.textContent = config.hint ? tr(config.hint) : "";
+    if (config.mode === "graph") {
+      renderInspector(editor.getSelection());
+    } else {
+      table.load(config, tableData(state.type));
+    }
+    setStatus(tr("Prêt."));
+  }
+
   function selectType(type) {
     if (namespace.types[state.type] && namespace.types[state.type].mode === "graph" && editor) {
       state.graphs[state.type] = editor.getModel();
@@ -140,7 +172,7 @@ window.MermaidEditor = window.MermaidEditor || {};
     state.type = type;
     const config = namespace.types[type];
     elements.typeSelect.value = type;
-    elements.hint.textContent = config.hint || "";
+    elements.hint.textContent = config.hint ? tr(config.hint) : "";
 
     if (config.mode === "graph") {
       elements.canvasHost.hidden = false;
@@ -191,7 +223,7 @@ window.MermaidEditor = window.MermaidEditor || {};
     controller = new AbortController();
 
     const payload = namespace.buildPayload(state.type, currentSource());
-    setStatus("Génération…");
+    setStatus(tr("Génération…"));
 
     try {
       const response = await fetch(API_URL, {
@@ -205,7 +237,9 @@ window.MermaidEditor = window.MermaidEditor || {};
       });
 
       if (!response.ok) {
-        setStatus(body && body.error ? body.error : "Le serveur a refusé le diagramme.", true);
+        // Les messages de l'API viennent du serveur et restent en français :
+        // seul le repli local dépend de la langue choisie.
+        setStatus(body && body.error ? body.error : tr("Le serveur a refusé le diagramme."), true);
         return;
       }
 
@@ -215,13 +249,13 @@ window.MermaidEditor = window.MermaidEditor || {};
       if (elements.code.value !== state.code) {
         elements.code.value = state.code;
       }
-      setStatus("Code à jour.");
+      setStatus(tr("Code à jour."));
       renderPreview();
     } catch (error) {
       if (error && error.name === "AbortError") {
         return;
       }
-      setStatus("Le serveur ne répond pas : vérifiez qu'il est démarré.", true);
+      setStatus(tr("Le serveur ne répond pas : vérifiez qu'il est démarré."), true);
     }
   }
 
@@ -250,7 +284,7 @@ window.MermaidEditor = window.MermaidEditor || {};
     badge.id = "preview-error";
     badge.className = "preview-error";
     badge.setAttribute("role", "status");
-    badge.textContent = "Syntaxe invalide";
+    badge.textContent = tr("Syntaxe invalide");
     elements.preview.appendChild(badge);
   }
 
@@ -290,7 +324,7 @@ window.MermaidEditor = window.MermaidEditor || {};
     }
     const mermaid = await loadMermaid();
     if (!mermaid) {
-      elements.preview.textContent = "Aperçu indisponible : mermaid.js n'a pas pu être chargé.";
+      elements.preview.textContent = tr("Aperçu indisponible : mermaid.js n'a pas pu être chargé.");
       return;
     }
 
@@ -327,12 +361,7 @@ window.MermaidEditor = window.MermaidEditor || {};
       onSelect: renderInspector
     });
 
-    namespace.typeOrder.forEach(function (key) {
-      const option = document.createElement("option");
-      option.value = key;
-      option.textContent = namespace.types[key].label;
-      elements.typeSelect.appendChild(option);
-    });
+    renderTypeOptions();
 
     elements.typeSelect.addEventListener("change", function () {
       selectType(elements.typeSelect.value);
@@ -342,7 +371,7 @@ window.MermaidEditor = window.MermaidEditor || {};
     // repasser par le serveur ni écraser le contenu de l'éditeur visuel.
     elements.code.addEventListener("input", function () {
       state.code = elements.code.value;
-      setStatus("Code modifié.");
+      setStatus(tr("Code modifié."));
       schedulePreview();
     });
 
@@ -378,9 +407,9 @@ window.MermaidEditor = window.MermaidEditor || {};
     elements.copy.addEventListener("click", async function () {
       try {
         await navigator.clipboard.writeText(state.code);
-        setStatus("Code copié dans le presse-papiers.");
+        setStatus(tr("Code copié dans le presse-papiers."));
       } catch (error) {
-        setStatus("Copie impossible : sélectionnez le code puis Ctrl+C.", true);
+        setStatus(tr("Copie impossible : sélectionnez le code puis Ctrl+C."), true);
       }
     });
 
@@ -408,6 +437,10 @@ window.MermaidEditor = window.MermaidEditor || {};
       event.preventDefault();
       editor.deleteSelection();
     });
+
+    if (namespace.onLanguageChange) {
+      namespace.onLanguageChange(applyLanguage);
+    }
 
     selectType("flowchart");
   }

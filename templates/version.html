@@ -3,62 +3,63 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="État du service : version du binaire, dernier commit, dernière release et intégration continue." />
-  <title>État du service — Générateur Mermaid</title>
+  <meta name="description" data-i18n-content content="État du service : version du binaire, dernier commit, dernière release et intégration continue." />
+  <title data-i18n>État du service — Générateur Mermaid</title>
   <link rel="stylesheet" href="/static/css/app.css" />
   <link rel="stylesheet" href="/static/css/version.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>État du service</h1>
-      <p>Version, commits, releases et intégration continue, rafraîchis régulièrement.</p>
+      <h1 data-i18n>État du service</h1>
+      <p data-i18n>Version, commits, releases et intégration continue, rafraîchis régulièrement.</p>
     </div>
     <div class="actions">
-      <button id="refresh" class="button primary" type="button">Revérifier</button>
-      <a class="button" href="/">Retour à l'éditeur</a>
+      <select id="language-select" class="language" data-language-select data-i18n-label aria-label="Langue"></select>
+      <button id="refresh" class="button primary" data-i18n type="button">Revérifier</button>
+      <a class="button" data-i18n href="/">Retour à l'éditeur</a>
     </div>
   </header>
 
   <main class="page">
     <section class="card">
-      <h2>Service en cours</h2>
+      <h2 data-i18n>Service en cours</h2>
       <dl class="facts" id="service-facts"></dl>
     </section>
 
     <section class="card">
-      <h2>Dernier commit</h2>
+      <h2 data-i18n>Dernier commit</h2>
       <dl class="facts" id="commit-facts"></dl>
     </section>
 
     <section class="card">
-      <h2>Dernière release</h2>
+      <h2 data-i18n>Dernière release</h2>
       <dl class="facts" id="release-facts"></dl>
     </section>
 
     <section class="card">
-      <h2>Intégration continue</h2>
+      <h2 data-i18n>Intégration continue</h2>
       <dl class="facts" id="ci-facts"></dl>
     </section>
 
     <section class="card">
-      <h2>Dépôt</h2>
+      <h2 data-i18n>Dépôt</h2>
       <dl class="facts" id="repo-facts"></dl>
     </section>
 
     <section class="card">
-      <h2>Rafraîchissement</h2>
+      <h2 data-i18n>Rafraîchissement</h2>
       <dl class="facts">
         <div>
-          <dt>Prochaine vérification</dt>
+          <dt data-i18n>Prochaine vérification</dt>
           <dd id="next-check">…</dd>
         </div>
         <div>
-          <dt>Dernière vérification</dt>
+          <dt data-i18n>Dernière vérification</dt>
           <dd id="last-check">…</dd>
         </div>
         <div>
-          <dt>Quota GitHub</dt>
+          <dt data-i18n>Quota GitHub</dt>
           <dd id="quota">…</dd>
         </div>
       </dl>
@@ -67,10 +68,11 @@
     <p class="erreur" id="erreur" role="status" aria-live="polite" hidden></p>
 
     <noscript>
-      <p class="notice">Cette page a besoin de JavaScript pour interroger le serveur et GitHub.</p>
+      <p class="notice" data-i18n>Cette page a besoin de JavaScript pour interroger le serveur et GitHub.</p>
     </noscript>
   </main>
 
+  <script src="/static/js/i18n.js"></script>
   <script src="/static/js/version.js"></script>
 </body>
 </html>

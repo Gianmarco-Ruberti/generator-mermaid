@@ -5,6 +5,10 @@ window.MermaidEditor = window.MermaidEditor || {};
 (function (namespace) {
   "use strict";
 
+  const tr = function (text) {
+    return namespace.t ? namespace.t(text) : text;
+  };
+
   function defaultValue(field) {
     if (field.type === "bool") {
       return false;
@@ -26,7 +30,7 @@ window.MermaidEditor = window.MermaidEditor || {};
     const wrapper = document.createElement("div");
     wrapper.className = "form-field";
     const label = document.createElement("span");
-    label.textContent = field.label || "";
+    label.textContent = tr(field.label || "");
     wrapper.appendChild(label);
 
     let input;
@@ -35,7 +39,7 @@ window.MermaidEditor = window.MermaidEditor || {};
       field.options.forEach(function (option) {
         const item = document.createElement("option");
         item.value = option[0];
-        item.textContent = option[1];
+        item.textContent = tr(option[1]);
         input.appendChild(item);
       });
       input.value = value === undefined || value === null ? String(defaultValue(field)) : String(value);
@@ -142,7 +146,7 @@ window.MermaidEditor = window.MermaidEditor || {};
       moveUp.type = "button";
       moveUp.className = "icon-button";
       moveUp.textContent = "↑";
-      moveUp.title = "Monter";
+      moveUp.title = tr("Monter");
       moveUp.disabled = index === 0;
       moveUp.addEventListener("click", function () {
         const rows = data.rows[section.key];
@@ -158,7 +162,7 @@ window.MermaidEditor = window.MermaidEditor || {};
       moveDown.type = "button";
       moveDown.className = "icon-button";
       moveDown.textContent = "↓";
-      moveDown.title = "Descendre";
+      moveDown.title = tr("Descendre");
       moveDown.disabled = index === data.rows[section.key].length - 1;
       moveDown.addEventListener("click", function () {
         const rows = data.rows[section.key];
@@ -174,7 +178,7 @@ window.MermaidEditor = window.MermaidEditor || {};
       remove.type = "button";
       remove.className = "icon-button";
       remove.textContent = "×";
-      remove.title = "Supprimer";
+      remove.title = tr("Supprimer");
       remove.addEventListener("click", function () {
         data.rows[section.key].splice(index, 1);
         notify();
@@ -196,10 +200,10 @@ window.MermaidEditor = window.MermaidEditor || {};
         const variants = section.variants;
         const variantField = {
           key: section.variantKey,
-          label: "Type",
+          label: tr("Type"),
           type: "select",
           options: Object.keys(variants).map(function (key) {
-            return [key, variants[key].label];
+            return [key, tr(variants[key].label)];
           })
         };
         wrapper.appendChild(
@@ -238,13 +242,13 @@ window.MermaidEditor = window.MermaidEditor || {};
       const head = document.createElement("div");
       head.className = "table-section-head";
       const title = document.createElement("h3");
-      title.textContent = section.title;
+      title.textContent = tr(section.title);
       head.appendChild(title);
 
       const add = document.createElement("button");
       add.type = "button";
       add.className = "button";
-      add.textContent = section.addLabel || "Ajouter";
+      add.textContent = tr(section.addLabel || "Ajouter");
       add.addEventListener("click", function () {
         const rows = data.rows[section.key];
         if (section.variantKey) {
@@ -265,7 +269,7 @@ window.MermaidEditor = window.MermaidEditor || {};
       if (!rows.length) {
         const empty = document.createElement("p");
         empty.className = "empty";
-        empty.textContent = "Aucun élément pour l'instant.";
+        empty.textContent = tr("Aucun élément pour l'instant.");
         card.appendChild(empty);
       }
       rows.forEach(function (row, index) {
@@ -284,7 +288,7 @@ window.MermaidEditor = window.MermaidEditor || {};
       const head = document.createElement("div");
       head.className = "table-section-head";
       const title = document.createElement("h3");
-      title.textContent = "Réglages";
+      title.textContent = tr("Réglages");
       head.appendChild(title);
       card.appendChild(head);
 
@@ -321,6 +325,11 @@ window.MermaidEditor = window.MermaidEditor || {};
       },
       getData: function () {
         return data;
+      },
+      refresh: function () {
+        if (config && data) {
+          render();
+        }
       }
     };
   }
