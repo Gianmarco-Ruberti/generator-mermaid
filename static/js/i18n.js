@@ -382,7 +382,121 @@ window.MermaidEditor = window.MermaidEditor || {};
       "Base de données système": "System database",
       "Conteneur": "Container",
       "Base de données conteneur": "Container database",
-      "Composant": "Component"
+      "Composant": "Component",
+
+      /* Types expérimentaux et documents textuels */
+      "Treemap": "Treemap",
+      "Architecture": "Architecture",
+      "Ishikawa": "Ishikawa",
+      "Cas d'utilisation": "Use cases",
+      "Event Modeling": "Event Modeling",
+      "Arborescence": "Tree view",
+      "Railroad (IR)": "Railroad (IR)",
+      "Railroad EBNF": "Railroad EBNF",
+      "Railroad ABNF": "Railroad ABNF",
+      "Railroad PEG": "Railroad PEG",
+      "Une valeur par axe pour chaque courbe. Les axes deviennent les branches du radar.":
+        "One value per axis for each curve. Axes become the spokes of the radar.",
+      "Une feuille porte une valeur, une section n'en porte pas : le parent se choisit par identifiant.":
+        "A leaf carries a value, a section does not: the parent is chosen by identifier.",
+      "Groupes et services, puis les liens : chaque extrémité indique le côté par lequel sort le trait.":
+        "Groups and services, then links: each end names the side the line leaves from.",
+      "Le problème en tête, puis les causes : une cause dont le parent est vide ouvre une branche.":
+        "The problem first, then the causes: a cause with no parent starts a branch.",
+      "Déclarez les acteurs et les cas, puis reliez-les. Une frontière commune regroupe les cas.":
+        "Declare actors and use cases, then link them. A shared boundary groups the cases.",
+      "Chaque ligne porte un numéro : précisez sa nature et, au besoin, la ligne qu'elle pointe.":
+        "Each line has a number: set its kind and, if needed, the line it points to.",
+      "Déclarez les ensembles, puis les intersections : chacune réunit au moins deux ensembles.":
+        "Declare the sets, then the overlaps: each joins at least two sets.",
+      "Une entrée par ligne : le parent se choisit par identifiant, la racine n'en a pas.":
+        "One entry per line: the parent is chosen by identifier, the root has none.",
+      "Visibilité de 0 (bas) à 1 (haut), maturité de 0 (gauche) à 1 (droite).":
+        "Visibility from 0 (bottom) to 1 (top), maturity from 0 (left) to 1 (right).",
+      "Répartissez les éléments par domaine, puis décrivez les transitions d'un domaine à l'autre.":
+        "Sort items by domain, then describe the transitions between domains.",
+      "Syntaxe ZenUML : déclarez les participants, puis leurs messages dans l'ordre de lecture.":
+        "ZenUML syntax: declare participants, then their messages in reading order.",
+      "Grammaire écrite telle quelle, sans le mot-clé du diagramme : une règle par ligne, terminée par un point-virgule.":
+        "Grammar written as is, without the diagram keyword: one rule per line, ending with a semicolon.",
+      "EBNF au format W3C : chaînes entre guillemets, alternatives séparées par une barre verticale.":
+        "W3C-style EBNF: quoted strings, alternatives separated by a vertical bar.",
+      "ABNF : éléments optionnels entre crochets, répétitions avec * et /.":
+        "ABNF: optional elements in brackets, repetition with * and /.",
+      "PEG : choix ordonné avec /, règles écrites sous la forme Nom <- définition ;.":
+        "PEG: ordered choice with /, rules written as Name <- definition ;.",
+      "Document JSON complet, sans le mot-clé : le serveur vérifie qu'il est analysable.":
+        "Complete JSON document, without the keyword: the server checks that it parses.",
+      "Document YAML complet, sans le mot-clé : indentez avec des espaces, jamais de tabulation.":
+        "Complete YAML document, without the keyword: indent with spaces, never tabs.",
+      "Axes": "Axes",
+      "Courbes": "Curves",
+      "Nœuds": "Nodes",
+      "Groupes": "Groups",
+      "Services": "Services",
+      "Causes": "Causes",
+      "Acteurs": "Actors",
+      "Lignes": "Lines",
+      "Ensembles": "Sets",
+      "Intersections": "Overlaps",
+      "Entrées": "Entries",
+      "Composantes": "Components",
+      "Évolutions": "Evolutions",
+      "Transitions": "Transitions",
+      "Messages": "Messages",
+      "Ajouter un axe": "Add an axis",
+      "Ajouter une courbe": "Add a curve",
+      "Ajouter un groupe": "Add a group",
+      "Ajouter un service": "Add a service",
+      "Ajouter une cause": "Add a cause",
+      "Ajouter un acteur": "Add an actor",
+      "Ajouter un cas": "Add a use case",
+      "Ajouter une ligne": "Add a line",
+      "Ajouter un ensemble": "Add a set",
+      "Ajouter une intersection": "Add an overlap",
+      "Ajouter une entrée": "Add an entry",
+      "Ajouter une composante": "Add a component",
+      "Ajouter une évolution": "Add an evolution",
+      "Ajouter une transition": "Add a transition",
+      "Ajouter un message": "Add a message",
+      "Parent (identifiant)": "Parent (identifier)",
+      "Valeur (feuille)": "Value (leaf)",
+      "Icône": "Icon",
+      "Groupe (identifiant)": "Group (identifier)",
+      "Côté de sortie": "Exit side",
+      "Côté d'arrivée": "Entry side",
+      "Frontière de système": "System boundary",
+      "Pointe vers le numéro": "Points to number",
+      "Ensembles (séparés par une virgule)": "Sets (comma-separated)",
+      "Visibilité (0-1)": "Visibility (0-1)",
+      "Maturité (0-1)": "Maturity (0-1)",
+      "Ancrage": "Anchor",
+      "Composante (identifiant)": "Component (identifier)",
+      "Maturité cible (0-1)": "Target maturity (0-1)",
+      "Domaine": "Domain",
+      "Domaine de départ": "Source domain",
+      "Domaine d'arrivée": "Target domain",
+      "Problème étudié": "Problem studied",
+      "Grammaire": "Grammar",
+      "Valeur maximale": "Maximum value",
+      "Valeur minimale": "Minimum value",
+      "Graduations": "Ticks",
+      "Grille": "Grid",
+      "Afficher la légende": "Show legend",
+      "Cercles": "Circles",
+      "Polygone": "Polygon",
+      "Droite": "Right",
+      "Gauche": "Left",
+      "Haut": "Top",
+      "Bas": "Bottom",
+      "Écran": "Screen",
+      "Commande": "Command",
+      "Vue de lecture": "Read model",
+      "Processeur": "Processor",
+      "Complexe": "Complex",
+      "Compliqué": "Complicated",
+      "Clair": "Clear",
+      "Chaotique": "Chaotic"
     }
   };
 

@@ -58,6 +58,34 @@ window.MermaidEditor = window.MermaidEditor || {};
     ["reverse", "Inversé"]
   ];
 
+  const ARCH_SIDES = [
+    ["right", "Droite"],
+    ["left", "Gauche"],
+    ["top", "Haut"],
+    ["bottom", "Bas"]
+  ];
+
+  const GRATICULES = [
+    ["circle", "Cercles"],
+    ["polygon", "Polygone"]
+  ];
+
+  const EVENT_KINDS = [
+    ["ui", "Écran"],
+    ["cmd", "Commande"],
+    ["evt", "Événement"],
+    ["rmo", "Vue de lecture"],
+    ["pcr", "Processeur"]
+  ];
+
+  const CYNEFIN_DOMAINS = [
+    ["complex", "Complexe"],
+    ["complicated", "Compliqué"],
+    ["clear", "Clair"],
+    ["chaotic", "Chaotique"],
+    ["confusion", "Confusion"]
+  ];
+
   const nodes = (items) => items;
 
   const types = {
@@ -858,6 +886,545 @@ window.MermaidEditor = window.MermaidEditor || {};
           ]
         }
       }
+    },
+
+    /* Types expérimentaux et documents textuels */
+
+    radar: {
+      label: "Radar",
+      mode: "table",
+      hint: "Une valeur par axe pour chaque courbe. Les axes deviennent les branches du radar.",
+      header: [
+        { key: "title", label: "Titre", type: "text" },
+        { key: "max", label: "Valeur maximale", type: "number", default: 5 },
+        { key: "min", label: "Valeur minimale", type: "number", default: 0 },
+        { key: "ticks", label: "Graduations", type: "number", default: 5 },
+        { key: "graticule", label: "Grille", type: "select", options: GRATICULES, default: "circle" },
+        { key: "show_legend", label: "Afficher la légende", type: "bool", default: true }
+      ],
+      sections: [
+        {
+          key: "axes",
+          title: "Axes",
+          addLabel: "Ajouter un axe",
+          fields: [
+            { key: "id", label: "Identifiant", type: "text", placeholder: "cuisine" },
+            { key: "label", label: "Libellé affiché", type: "text" }
+          ],
+          defaults: { id: "", label: "" }
+        },
+        {
+          key: "curves",
+          title: "Courbes",
+          addLabel: "Ajouter une courbe",
+          fields: [
+            { key: "id", label: "Identifiant", type: "text", placeholder: "a" },
+            { key: "label", label: "Libellé affiché", type: "text" },
+            { key: "values", label: "Valeurs (séparées par une virgule)", type: "list" }
+          ],
+          defaults: { id: "", label: "", values: [] }
+        }
+      ],
+      defaults: {
+        header: {
+          title: "Comparaison des restaurants",
+          max: 5,
+          min: 0,
+          ticks: 5,
+          graticule: "circle",
+          show_legend: true
+        },
+        rows: {
+          axes: [
+            { id: "cuisine", label: "Cuisine" },
+            { id: "service", label: "Service" },
+            { id: "prix", label: "Prix" }
+          ],
+          curves: [
+            { id: "a", label: "Restaurant A", values: [4, 3, 2] },
+            { id: "b", label: "Restaurant B", values: [3, 4, 3] }
+          ]
+        }
+      }
+    },
+
+    treemap: {
+      label: "Treemap",
+      mode: "table",
+      hint: "Une feuille porte une valeur, une section n'en porte pas : le parent se choisit par identifiant.",
+      sections: [
+        {
+          key: "nodes",
+          title: "Nœuds",
+          addLabel: "Ajouter un nœud",
+          fields: [
+            { key: "id", label: "Identifiant", type: "text", placeholder: "livres" },
+            { key: "label", label: "Libellé affiché", type: "text" },
+            { key: "value", label: "Valeur (feuille)", type: "number", default: 10 },
+            { key: "parent", label: "Parent (identifiant)", type: "text" }
+          ],
+          defaults: { id: "", label: "", value: 10, parent: "" }
+        }
+      ],
+      defaults: {
+        rows: {
+          nodes: [
+            { id: "ventes", label: "Ventes", value: 0, parent: "" },
+            { id: "livres", label: "Livres", value: 12, parent: "ventes" },
+            { id: "jeux", label: "Jeux", value: 8, parent: "ventes" },
+            { id: "services", label: "Services", value: 0, parent: "" },
+            { id: "conseil", label: "Conseil", value: 20, parent: "services" }
+          ]
+        }
+      }
+    },
+
+    architecture: {
+      label: "Architecture",
+      mode: "table",
+      hint: "Groupes et services, puis les liens : chaque extrémité indique le côté par lequel sort le trait.",
+      sections: [
+        {
+          key: "groups",
+          title: "Groupes",
+          addLabel: "Ajouter un groupe",
+          fields: [
+            { key: "id", label: "Identifiant", type: "text", placeholder: "api" },
+            { key: "label", label: "Libellé affiché", type: "text" },
+            { key: "icon", label: "Icône", type: "text", placeholder: "cloud" },
+            { key: "parent", label: "Parent (identifiant)", type: "text" }
+          ],
+          defaults: { id: "", label: "", icon: "cloud", parent: "" }
+        },
+        {
+          key: "services",
+          title: "Services",
+          addLabel: "Ajouter un service",
+          fields: [
+            { key: "id", label: "Identifiant", type: "text", placeholder: "web" },
+            { key: "label", label: "Libellé affiché", type: "text" },
+            { key: "icon", label: "Icône", type: "text", placeholder: "server" },
+            { key: "group", label: "Groupe (identifiant)", type: "text" }
+          ],
+          defaults: { id: "", label: "", icon: "server", group: "" }
+        },
+        {
+          key: "edges",
+          title: "Liens",
+          addLabel: "Ajouter un lien",
+          fields: [
+            { key: "from", label: "Depuis", type: "text" },
+            { key: "from_side", label: "Côté de sortie", type: "select", options: ARCH_SIDES },
+            { key: "to", label: "Vers", type: "text" },
+            { key: "to_side", label: "Côté d'arrivée", type: "select", options: ARCH_SIDES },
+            { key: "arrow", label: "Flèche", type: "bool" }
+          ],
+          defaults: { from: "", from_side: "right", to: "", to_side: "left", arrow: true }
+        }
+      ],
+      defaults: {
+        rows: {
+          groups: [{ id: "api", label: "API", icon: "cloud", parent: "" }],
+          services: [
+            { id: "web", label: "Application", icon: "server", group: "api" },
+            { id: "db", label: "Base", icon: "database", group: "api" }
+          ],
+          edges: [{ from: "web", from_side: "right", to: "db", to_side: "left", arrow: true }]
+        }
+      }
+    },
+
+    ishikawa: {
+      label: "Ishikawa",
+      mode: "table",
+      hint: "Le problème en tête, puis les causes : une cause dont le parent est vide ouvre une branche.",
+      header: [{ key: "problem", label: "Problème étudié", type: "text" }],
+      sections: [
+        {
+          key: "causes",
+          title: "Causes",
+          addLabel: "Ajouter une cause",
+          fields: [
+            { key: "id", label: "Identifiant", type: "text", placeholder: "process" },
+            { key: "label", label: "Libellé affiché", type: "text" },
+            { key: "parent", label: "Parent (identifiant)", type: "text" }
+          ],
+          defaults: { id: "", label: "", parent: "" }
+        }
+      ],
+      defaults: {
+        header: { problem: "Livraison en retard" },
+        rows: {
+          causes: [
+            { id: "process", label: "Procédé", parent: "" },
+            { id: "controle", label: "Contrôle qualité", parent: "process" },
+            { id: "transport", label: "Transport", parent: "" }
+          ]
+        }
+      }
+    },
+
+    usecase: {
+      label: "Cas d'utilisation",
+      mode: "table",
+      hint: "Déclarez les acteurs et les cas, puis reliez-les. Une frontière commune regroupe les cas.",
+      sections: [
+        {
+          key: "actors",
+          title: "Acteurs",
+          addLabel: "Ajouter un acteur",
+          fields: [
+            { key: "id", label: "Identifiant", type: "text", placeholder: "client" },
+            { key: "label", label: "Libellé affiché", type: "text" }
+          ],
+          defaults: { id: "", label: "" }
+        },
+        {
+          key: "cases",
+          title: "Cas d'utilisation",
+          addLabel: "Ajouter un cas",
+          fields: [
+            { key: "id", label: "Identifiant", type: "text", placeholder: "commander" },
+            { key: "label", label: "Libellé affiché", type: "text" },
+            { key: "boundary", label: "Frontière de système", type: "text" }
+          ],
+          defaults: { id: "", label: "", boundary: "" }
+        },
+        {
+          key: "relations",
+          title: "Relations",
+          addLabel: "Ajouter une relation",
+          fields: [
+            { key: "from", label: "Depuis", type: "text" },
+            { key: "to", label: "Vers", type: "text" },
+            { key: "label", label: "Libellé du lien", type: "text" }
+          ],
+          defaults: { from: "", to: "", label: "" }
+        }
+      ],
+      defaults: {
+        rows: {
+          actors: [{ id: "client", label: "Client" }],
+          cases: [
+            { id: "commander", label: "Commander", boundary: "Boutique" },
+            { id: "payer", label: "Payer", boundary: "Boutique" }
+          ],
+          relations: [{ from: "client", to: "commander", label: "" }]
+        }
+      }
+    },
+
+    eventmodeling: {
+      label: "Event Modeling",
+      mode: "table",
+      hint: "Chaque ligne porte un numéro : précisez sa nature et, au besoin, la ligne qu'elle pointe.",
+      sections: [
+        {
+          key: "frames",
+          title: "Lignes",
+          addLabel: "Ajouter une ligne",
+          fields: [
+            { key: "number", label: "Numéro", type: "text", placeholder: "01" },
+            { key: "kind", label: "Nature", type: "select", options: EVENT_KINDS },
+            { key: "label", label: "Libellé", type: "text" },
+            { key: "link", label: "Pointe vers le numéro", type: "text" }
+          ],
+          defaults: { number: "", kind: "ui", label: "", link: "" }
+        }
+      ],
+      defaults: {
+        rows: {
+          frames: [
+            { number: "01", kind: "ui", label: "Panier", link: "" },
+            { number: "02", kind: "cmd", label: "Ajouter un article", link: "" },
+            { number: "03", kind: "evt", label: "Article ajouté", link: "" },
+            { number: "04", kind: "rmo", label: "Panier", link: "03" }
+          ]
+        }
+      }
+    },
+
+    venn: {
+      label: "Venn",
+      mode: "table",
+      hint: "Déclarez les ensembles, puis les intersections : chacune réunit au moins deux ensembles.",
+      header: [{ key: "title", label: "Titre", type: "text" }],
+      sections: [
+        {
+          key: "sets",
+          title: "Ensembles",
+          addLabel: "Ajouter un ensemble",
+          fields: [
+            { key: "id", label: "Identifiant", type: "text", placeholder: "front" },
+            { key: "label", label: "Libellé affiché", type: "text" },
+            { key: "size", label: "Taille", type: "number", default: 20 }
+          ],
+          defaults: { id: "", label: "", size: 20 }
+        },
+        {
+          key: "unions",
+          title: "Intersections",
+          addLabel: "Ajouter une intersection",
+          fields: [
+            { key: "members", label: "Ensembles (séparés par une virgule)", type: "list" },
+            { key: "label", label: "Libellé affiché", type: "text" },
+            { key: "size", label: "Taille", type: "number", default: 3 }
+          ],
+          defaults: { members: [], label: "", size: 3 }
+        }
+      ],
+      defaults: {
+        header: { title: "Chevauchement des équipes" },
+        rows: {
+          sets: [
+            { id: "front", label: "Frontend", size: 20 },
+            { id: "back", label: "Backend", size: 12 }
+          ],
+          unions: [{ members: ["front", "back"], label: "API", size: 3 }]
+        }
+      }
+    },
+
+    treeview: {
+      label: "Arborescence",
+      mode: "table",
+      hint: "Une entrée par ligne : le parent se choisit par identifiant, la racine n'en a pas.",
+      sections: [
+        {
+          key: "nodes",
+          title: "Entrées",
+          addLabel: "Ajouter une entrée",
+          fields: [
+            { key: "id", label: "Identifiant", type: "text", placeholder: "src" },
+            { key: "label", label: "Libellé affiché", type: "text" },
+            { key: "parent", label: "Parent (identifiant)", type: "text" }
+          ],
+          defaults: { id: "", label: "", parent: "" }
+        }
+      ],
+      defaults: {
+        rows: {
+          nodes: [
+            { id: "racine", label: "mon-projet/", parent: "" },
+            { id: "src", label: "src/", parent: "racine" },
+            { id: "main", label: "main.rs", parent: "src" },
+            { id: "lisez", label: "README.md", parent: "racine" }
+          ]
+        }
+      }
+    },
+
+    wardley: {
+      label: "Wardley",
+      mode: "table",
+      hint: "Visibilité de 0 (bas) à 1 (haut), maturité de 0 (gauche) à 1 (droite).",
+      header: [{ key: "title", label: "Titre", type: "text" }],
+      sections: [
+        {
+          key: "components",
+          title: "Composantes",
+          addLabel: "Ajouter une composante",
+          fields: [
+            { key: "id", label: "Identifiant", type: "text", placeholder: "tasse" },
+            { key: "label", label: "Libellé affiché", type: "text" },
+            { key: "visibility", label: "Visibilité (0-1)", type: "number", default: 0.5 },
+            { key: "evolution", label: "Maturité (0-1)", type: "number", default: 0.5 },
+            { key: "anchor", label: "Ancrage", type: "bool" }
+          ],
+          defaults: { id: "", label: "", visibility: 0.5, evolution: 0.5, anchor: false }
+        },
+        {
+          key: "links",
+          title: "Liens",
+          addLabel: "Ajouter un lien",
+          fields: [
+            { key: "from", label: "Depuis", type: "text" },
+            { key: "to", label: "Vers", type: "text" }
+          ],
+          defaults: { from: "", to: "" }
+        },
+        {
+          key: "evolutions",
+          title: "Évolutions",
+          addLabel: "Ajouter une évolution",
+          fields: [
+            { key: "component", label: "Composante (identifiant)", type: "text" },
+            { key: "target", label: "Maturité cible (0-1)", type: "number", default: 0.8 }
+          ],
+          defaults: { component: "", target: 0.8 }
+        }
+      ],
+      defaults: {
+        header: { title: "Boutique de thé" },
+        rows: {
+          components: [
+            { id: "besoin", label: "Besoin", visibility: 0.95, evolution: 0.6, anchor: true },
+            { id: "tasse", label: "Tasse de thé", visibility: 0.8, evolution: 0.45, anchor: false }
+          ],
+          links: [{ from: "besoin", to: "tasse" }],
+          evolutions: [{ component: "tasse", target: 0.7 }]
+        }
+      }
+    },
+
+    cynefin: {
+      label: "Cynefin",
+      mode: "table",
+      hint: "Répartissez les éléments par domaine, puis décrivez les transitions d'un domaine à l'autre.",
+      header: [{ key: "title", label: "Titre", type: "text" }],
+      sections: [
+        {
+          key: "items",
+          title: "Éléments",
+          addLabel: "Ajouter un élément",
+          fields: [
+            { key: "domain", label: "Domaine", type: "select", options: CYNEFIN_DOMAINS },
+            { key: "label", label: "Libellé affiché", type: "text" }
+          ],
+          defaults: { domain: "complex", label: "" }
+        },
+        {
+          key: "transitions",
+          title: "Transitions",
+          addLabel: "Ajouter une transition",
+          fields: [
+            { key: "from", label: "Domaine de départ", type: "select", options: CYNEFIN_DOMAINS },
+            { key: "to", label: "Domaine d'arrivée", type: "select", options: CYNEFIN_DOMAINS },
+            { key: "label", label: "Libellé du lien", type: "text" }
+          ],
+          defaults: { from: "complex", to: "clear", label: "" }
+        }
+      ],
+      defaults: {
+        header: { title: "Réponse à incident" },
+        rows: {
+          items: [
+            { domain: "complex", label: "Explorer la cause" },
+            { domain: "clear", label: "Redémarrer le service" }
+          ],
+          transitions: [{ from: "complex", to: "clear", label: "Schéma compris" }]
+        }
+      }
+    },
+
+    zenuml: {
+      label: "ZenUML",
+      mode: "table",
+      hint: "Syntaxe ZenUML : déclarez les participants, puis leurs messages dans l'ordre de lecture.",
+      header: [{ key: "title", label: "Titre", type: "text" }],
+      sections: [
+        {
+          key: "participants",
+          title: "Participants",
+          addLabel: "Ajouter un participant",
+          fields: [
+            { key: "id", label: "Identifiant", type: "text", placeholder: "alice" },
+            { key: "label", label: "Libellé affiché", type: "text" }
+          ],
+          defaults: { id: "", label: "" }
+        },
+        {
+          key: "messages",
+          title: "Messages",
+          addLabel: "Ajouter un message",
+          fields: [
+            { key: "from", label: "De", type: "text" },
+            { key: "to", label: "Vers", type: "text" },
+            { key: "text", label: "Texte", type: "text" }
+          ],
+          defaults: { from: "", to: "", text: "" }
+        }
+      ],
+      defaults: {
+        header: { title: "Démo" },
+        rows: {
+          participants: [
+            { id: "alice", label: "Alice" },
+            { id: "bob", label: "Bob" }
+          ],
+          messages: [{ from: "alice", to: "bob", text: "Bonjour Bob" }]
+        }
+      }
+    },
+
+    railroad: {
+      label: "Railroad (IR)",
+      mode: "table",
+      hint: "Grammaire écrite telle quelle, sans le mot-clé du diagramme : une règle par ligne, terminée par un point-virgule.",
+      header: [{ key: "source", label: "Grammaire", type: "textarea" }],
+      sections: [],
+      defaults: {
+        header: {
+          source:
+            "expression = sequence(\n  terminal(\"a\"),\n  zeroOrMore(terminal(\"b\"))\n) ;"
+        }
+      }
+    },
+
+    railroad_ebnf: {
+      label: "Railroad EBNF",
+      mode: "table",
+      hint: "EBNF au format W3C : chaînes entre guillemets, alternatives séparées par une barre verticale.",
+      header: [{ key: "source", label: "Grammaire", type: "textarea" }],
+      sections: [],
+      defaults: {
+        header: {
+          source: "digit = \"0\" | \"1\" | \"2\" ;\nnumber = digit+ ;"
+        }
+      }
+    },
+
+    railroad_abnf: {
+      label: "Railroad ABNF",
+      mode: "table",
+      hint: "ABNF : éléments optionnels entre crochets, répétitions avec * et /.",
+      header: [{ key: "source", label: "Grammaire", type: "textarea" }],
+      sections: [],
+      defaults: {
+        header: {
+          source: "phone = [ \"+\" country-code ] subscriber ;\ncountry-code = 1*DIGIT ;"
+        }
+      }
+    },
+
+    railroad_peg: {
+      label: "Railroad PEG",
+      mode: "table",
+      hint: "PEG : choix ordonné avec /, règles écrites sous la forme Nom <- définition ;.",
+      header: [{ key: "source", label: "Grammaire", type: "textarea" }],
+      sections: [],
+      defaults: {
+        header: {
+          source: "Digit <- \"0\" / \"1\" / \"2\" ;\nNumber <- Digit+ ;"
+        }
+      }
+    },
+
+    json: {
+      label: "JSON",
+      mode: "table",
+      hint: "Document JSON complet, sans le mot-clé : le serveur vérifie qu'il est analysable.",
+      header: [{ key: "source", label: "Document", type: "textarea" }],
+      sections: [],
+      defaults: {
+        header: {
+          source:
+            "{\n  \"service\": \"facturation\",\n  \"port\": 8080,\n  \"base\": { \"hote\": \"db.interne\", \"pool\": 16 }\n}"
+        }
+      }
+    },
+
+    yaml: {
+      label: "YAML",
+      mode: "table",
+      hint: "Document YAML complet, sans le mot-clé : indentez avec des espaces, jamais de tabulation.",
+      header: [{ key: "source", label: "Document", type: "textarea" }],
+      sections: [],
+      defaults: {
+        header: {
+          source: "service: facturation\nreplicas: 3\ndatabase:\n  host: db.interne\n  port: 5432"
+        }
+      }
     }
   };
 
@@ -881,6 +1448,23 @@ window.MermaidEditor = window.MermaidEditor || {};
     "kanban",
     "block",
     "requirement",
-    "c4"
+    "c4",
+    "radar",
+    "treemap",
+    "architecture",
+    "ishikawa",
+    "usecase",
+    "eventmodeling",
+    "venn",
+    "treeview",
+    "wardley",
+    "cynefin",
+    "zenuml",
+    "railroad",
+    "railroad_ebnf",
+    "railroad_abnf",
+    "railroad_peg",
+    "json",
+    "yaml"
   ];
 })(window.MermaidEditor);

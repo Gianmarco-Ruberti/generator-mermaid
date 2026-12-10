@@ -1,9 +1,11 @@
 //! Production du code Mermaid à partir du modèle validé.
 //!
 //! Chaque type de diagramme a son module : `graph` pour les diagrammes
-//! orientés (nœuds et liens), `charts` pour les diagrammes de données.
+//! orientés (nœuds et liens), `charts` pour les diagrammes de données et
+//! `extras` pour les familles expérimentales de Mermaid.
 
 mod charts;
+mod extras;
 mod graph;
 
 use crate::diagram::Diagram;
@@ -37,6 +39,23 @@ pub fn render(diagram: &Diagram) -> Result<String, AppError> {
         Diagram::Block(model) => charts::block(model)?,
         Diagram::Requirement(model) => charts::requirement(model)?,
         Diagram::C4(model) => charts::c4(model)?,
+        Diagram::Radar(model) => extras::radar(model)?,
+        Diagram::Treemap(model) => extras::treemap(model)?,
+        Diagram::Architecture(model) => extras::architecture(model)?,
+        Diagram::Ishikawa(model) => extras::ishikawa(model)?,
+        Diagram::Usecase(model) => extras::usecase(model)?,
+        Diagram::Venn(model) => extras::venn(model)?,
+        Diagram::Treeview(model) => extras::tree_view(model)?,
+        Diagram::Wardley(model) => extras::wardley(model)?,
+        Diagram::Cynefin(model) => extras::cynefin(model)?,
+        Diagram::Zenuml(model) => extras::zenuml(model)?,
+        Diagram::EventModeling(model) => extras::event_modeling(model)?,
+        Diagram::Railroad(model) => extras::railroad("railroad-beta", model)?,
+        Diagram::RailroadEbnf(model) => extras::railroad("railroad-ebnf-beta", model)?,
+        Diagram::RailroadAbnf(model) => extras::railroad("railroad-abnf-beta", model)?,
+        Diagram::RailroadPeg(model) => extras::railroad("railroad-peg-beta", model)?,
+        Diagram::Json(model) => extras::json(model)?,
+        Diagram::Yaml(model) => extras::yaml(model)?,
     };
 
     // Un diagramme Mermaid se termine toujours par un saut de ligne, plus

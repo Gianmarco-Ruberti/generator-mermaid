@@ -261,7 +261,9 @@ window.MermaidEditor = window.MermaidEditor || {};
 
   function loadMermaid() {
     if (!mermaidPromise) {
-      mermaidPromise = import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")
+      // Mermaid 12 est nécessaire : radar, treemap, architecture, Ishikawa,
+      // Venn, Wardley, Cynefin, railroad, JSON et YAML n'existent pas avant.
+      mermaidPromise = import("https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.esm.min.mjs")
         .then(function (module) {
           module.default.initialize({
             startOnLoad: false,
