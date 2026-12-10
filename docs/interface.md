@@ -8,7 +8,7 @@ aperçu).
 
 | Élément | Rôle |
 | --- | --- |
-| Sélecteur de langue | Bascule français / anglais sans recharger la page. |
+| Sélecteur de langue | Change de langue sans recharger la page. |
 | `Copier le code` | Copie le code Mermaid dans le presse-papiers. |
 | `Télécharger .mmd` | Enregistre le code sous `<type>.mmd` (`pie.mmd`, `radar.mmd`…). |
 | `État du service` | Ouvre la page `/version`. |
@@ -75,17 +75,28 @@ transmise telle quelle, le serveur ajoutant le mot-clé du diagramme.
 
 - Ordre de décision : choix mémorisé (`localStorage`, clé
   `generator-mermaid.language`), puis langues du navigateur, puis français.
-- Seuls le français et l'anglais sont proposés ; toute autre langue obtient le
-  français, langue du projet.
+- Vingt-quatre langues sont proposées : français, anglais, allemand, arabe
+  standard, bengali, chinois (mandarin), espagnol, hindi, indonésien, italien,
+  japonais, latin, marathi, ourdou, persan, pidgin nigérian, portugais, russe,
+  tagalog, tamoul, télougou, turc, ukrainien et vietnamien ; toute autre langue
+  obtient le français, langue du projet.
+- Vingt-trois langues du classement Ethnologue restent à traduire : cantonais,
+  wu, coréen, haoussa, swahili, javanais, pendjabi occidental, pendjabi
+  oriental, kannada, goudjarati, thaï, amharique, bhodjpouri, minnan, jinyu,
+  yoruba, hakka, birman, arabe égyptien, arabe soudanais, arabe algérien,
+  polonais et lingala.
 - La bascule ne recharge pas la page : le balisage est retraduit
   (`data-i18n`, `data-i18n-placeholder`, `data-i18n-label`, `data-i18n-title`,
   `data-i18n-content`) et le JavaScript reconstruit les parties dynamiques
   (liste des types, formulaires, inspecteur, page d'état).
-- Le dictionnaire ne contient que l'anglais ; une chaîne absente reste en
-  français. Les messages de validation de l'API restent en français dans les
-  deux langues.
+- Chaque langue a son dictionnaire ; une chaîne absente reste en français. Les
+  messages de validation de l'API restent en français, quelle que soit la
+  langue choisie.
 - La page d'état réaffiche les données déjà reçues lors d'un changement de
   langue, sans nouvelle requête.
+- Les langues qui s'écrivent de droite à gauche (persan, arabe, ourdou)
+  s'affichent encore de gauche à droite : la mise en page n'est pas adaptée à
+  ce sens de lecture.
 
 ## Page d'état (`/version`)
 

@@ -19,7 +19,8 @@ Mermaid correspondant, affiché à côté de son aperçu.
   et garantit le mot-clé du diagramme.
 - **Aperçu en direct** (mermaid.js, chargé depuis un CDN) et code copiable ou
   téléchargeable.
-- **Interface bilingue** (français, anglais) : la langue du navigateur décide au
+- **Interface multilingue** (24 langues, dont la plupart du classement
+  Ethnologue des langues les plus parlées) : la langue du navigateur décide au
   premier chargement — français pour toute autre langue —, le sélecteur de
   l'en-tête permet d'en changer et le choix est mémorisé dans le navigateur.
 - **Validation serveur** de chaque identifiant et libellé : les messages
@@ -92,7 +93,7 @@ pull requests ne publient jamais, elles se contentent de lancer les contrôles.
 | `templates/index.html` | Page unique, servie telle quelle (aucune donnée injectée). |
 | `templates/version.html` | Page d'état `/version` : version, dernier commit, dernière release, CI. |
 | `static/js/version.js` | Interroge `/api/version` et l'API GitHub, compte à rebours du rafraîchissement. |
-| `static/js/i18n.js` | Langue de l'interface : détection, choix mémorisé, dictionnaire anglais. |
+| `static/js/i18n.js` | Langue de l'interface : détection, choix mémorisé, dictionnaires des 24 langues. |
 | `static/js/graph.js` | Éditeur SVG : glisser-déposer, création de liens. |
 | `static/js/table.js` | Formulaires générés à partir de `types.js`. |
 | `static/js/app.js` | Envoi du modèle à l'API, affichage du code et de l'aperçu. |
